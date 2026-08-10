@@ -3,12 +3,12 @@ import Google from 'next-auth/providers/google';
 import { getOrCreateUser, getUserByEmail } from '@/lib/notion-users';
 import type { UserRole } from '@/lib/notion-users';
 
-/** Batasi durasi panggilan Notion saat refresh role agar tidak menggantung request. */
+/** Batasi durasi panggilan Notion agar tidak menggantung request. */
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
     promise,
     new Promise((_: unknown, reject) =>
-      setTimeout(() => reject(new Error('Timeout refresh role')), ms)
+      setTimeout(() => reject(new Error(`Notion API timeout after ${ms}ms`)), ms)
     ) as Promise<T>,
   ]);
 }
@@ -26,8 +26,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   cookies: {
     sessionToken: {
-      name: process.env.NODE_ENV === 'production' 
-        ? '__Secure-authjs.session-token' 
+      name: process.env.NODE_ENV === 'production'
+        ? '__Secure-authjs.session-token'
         : 'authjs.session-token',
       options: {
         httpOnly: true,
@@ -43,43 +43,82 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account?.provider !== 'google') return false;
       if (!user.email) return false;
 
+      // Sinkronisasi user ke Notion. Jika Notion gagal (timeout, rate-limit,
+      // env var salah), login TETAP diizinkan — user mendapat role 'customer'
+      // default dari jwt callback. Ini mencegah seluruh user terkunci keluar
+      // hanya karena masalah koneksi Notion di sisi Vercel.
       try {
-        // Ambil atau buat user di Notion
-        const notionUser = await getOrCreateUser({
-          name: user.name ?? user.email,
-          email: user.email,
-          googleId: account.providerAccountId,
-        });
+        const notionUser = await withTimeout(
+          getOrCreateUser({
+            name: user.name ?? user.email,
+            email: user.email,
+            googleId: account.providerAccountId,
+          }),
+          8000 // 8 detik — cukup toleran untuk cold start Vercel
+        );
 
-        if (!notionUser) return false;
-        return true;
+        if (!notionUser) {
+          console.warn(
+            '[auth] signIn: getOrCreateUser returned null untuk',
+            user.email,
+            '— cek NOTION_TOKEN & NOTION_USERS_DATABASE_ID di Vercel env vars.'
+          );
+        }
       } catch (error) {
-        console.error('[auth] signIn callback error:', error);
-        return false;
+        // Log detail error agar mudah di-debug dari Vercel Logs,
+        // tapi JANGAN return false — login tetap diizinkan.
+        console.error('[auth] signIn: Notion error (login tetap diizinkan):', {
+          email: user.email,
+          message: error instanceof Error ? error.message : String(error),
+          notionUsersDbId: process.env.NOTION_USERS_DATABASE_ID ? 'SET' : 'MISSING',
+          notionToken: process.env.NOTION_TOKEN ? 'SET' : 'MISSING',
+        });
       }
+
+      return true;
     },
 
     async jwt({ token, account, user }) {
-      // Saat pertama kali login, simpan email & role ke token
+      // Saat pertama kali login (account & user tersedia), ambil data user
+      // dari Notion dan simpan ke JWT token.
       if (account && user?.email) {
-        const notionUser = await getOrCreateUser({
-          name: user.name ?? user.email,
-          email: user.email,
-          googleId: account.providerAccountId,
-        });
-        token.role = notionUser?.role ?? 'customer';
-        token.notionUserId = notionUser?.notionPageId;
+        try {
+          const notionUser = await withTimeout(
+            getOrCreateUser({
+              name: user.name ?? user.email,
+              email: user.email,
+              googleId: account.providerAccountId,
+            }),
+            8000
+          );
+
+          if (notionUser) {
+            token.role = notionUser.role;
+            token.notionUserId = notionUser.notionPageId;
+          } else {
+            // Notion berhasil dipanggil tapi user tidak bisa dibuat/ditemukan
+            token.role = 'customer' as UserRole;
+            token.notionUserId = undefined;
+            console.warn('[auth] jwt: notionUser null untuk', user.email);
+          }
+        } catch (error) {
+          // Fallback ke role default — jangan crash jwt callback
+          token.role = 'customer' as UserRole;
+          token.notionUserId = undefined;
+          console.error('[auth] jwt: Notion error saat login pertama:', {
+            email: user.email,
+            message: error instanceof Error ? error.message : String(error),
+          });
+        }
         token.roleCheckedAt = Date.now();
       }
-      // Refresh role dari Notion secara periodik agar perubahan role
-      // (mis. di-promote/demo dari dashboard admin) langsung berlaku
-      // tanpa harus login ulang.
-      // Hanya dijalankan di runtime Node server (bukan Edge/middleware)
-      // agar request tidak terganggu; kalau gagal pun tidak fatal.
-      else if (token.email && process.env.NEXT_RUNTIME !== "edge") {
+      // Refresh role dari Notion secara periodik (setiap 60 detik) agar
+      // perubahan role dari admin langsung berlaku tanpa harus login ulang.
+      // Dilewati di Edge runtime agar tidak memblok middleware.
+      else if (token.email && process.env.NEXT_RUNTIME !== 'edge') {
         const now = Date.now();
         const lastCheck =
-          typeof token.roleCheckedAt === "number" ? token.roleCheckedAt : 0;
+          typeof token.roleCheckedAt === 'number' ? token.roleCheckedAt : 0;
         if (now - lastCheck > 60_000) {
           token.roleCheckedAt = now;
           try {
@@ -89,7 +128,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               token.notionUserId = notionUser.notionPageId;
             }
           } catch (error) {
-            console.warn("[auth] Refresh role gagal, lanjut pakai role lama:", error);
+            console.warn('[auth] Refresh role gagal, lanjut pakai role lama:', error);
           }
         }
       }
@@ -99,8 +138,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       // Expose role dan userId ke client session
       if (session.user) {
-        session.user.role = token.role as UserRole;
-        session.user.notionUserId = token.notionUserId as string;
+        session.user.role = (token.role as UserRole) ?? 'customer';
+        session.user.notionUserId = token.notionUserId as string | undefined;
       }
       return session;
     },

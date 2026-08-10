@@ -18,7 +18,10 @@ export interface NotionUser {
  */
 export async function getUserByEmail(email: string): Promise<NotionUser | null> {
   const databaseId = DB_IDS.users;
-  if (!databaseId) return null;
+  if (!databaseId) {
+    console.error('[notion-users] getUserByEmail: NOTION_USERS_DATABASE_ID tidak ter-set di env vars!');
+    return null;
+  }
 
   try {
     const results = await collectPaginatedAPI(notion.dataSources.query, {
@@ -34,7 +37,11 @@ export async function getUserByEmail(email: string): Promise<NotionUser | null> 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return mapNotionPageToUser(results[0] as any);
   } catch (error) {
-    console.error('[notion-users] getUserByEmail error:', error);
+    console.error('[notion-users] getUserByEmail error:', {
+      email,
+      databaseId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return null;
   }
 }
@@ -49,7 +56,10 @@ export async function createUser(data: {
   role?: UserRole;
 }): Promise<NotionUser | null> {
   const databaseId = DB_IDS.users;
-  if (!databaseId) return null;
+  if (!databaseId) {
+    console.error('[notion-users] createUser: NOTION_USERS_DATABASE_ID tidak ter-set di env vars!');
+    return null;
+  }
 
   try {
     const page = await notion.pages.create({
@@ -76,7 +86,11 @@ export async function createUser(data: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return mapNotionPageToUser(page as any);
   } catch (error) {
-    console.error('[notion-users] createUser error:', error);
+    console.error('[notion-users] createUser error:', {
+      email: data.email,
+      databaseId,
+      message: error instanceof Error ? error.message : String(error),
+    });
     return null;
   }
 }
