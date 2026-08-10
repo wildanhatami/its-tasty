@@ -67,7 +67,7 @@ ID database tersebut sudah terisi otomatis di `.env.local`.
 ## 2. Setup Google OAuth
 
 1. Buka https://console.cloud.google.com → buat project → *APIs & Services → Credentials → Create Credentials → OAuth Client ID* (Web application).
-2. Authorized redirect URI: `http://localhost:3000/api/auth/callback/google` (dan domain produksi, mis. `https://project1-chi-two.vercel.app/api/auth/callback/google`).
+2. Authorized redirect URI: `http://localhost:3000/api/auth/callback/google` (dan domain produksi, mis. `https://its-tasty.vercel.app/api/auth/callback/google`).
 3. Isi `.env.local`:
 
 ```env

@@ -32,7 +32,7 @@ Kunjungi katalog digital kami untuk menjelajahi berbagai pilihan menu spesial:
 ### 🌐 Kunjungi Website Kami
 Lihat galeri karya terbaru kami, baca ulasan jujur dari para pelanggan setia, dan pesan kue impianmu sekarang juga secara *online*!
 
-👉 **[Kunjungi Website It's Tasty di Sini](https://project1-chi-two.vercel.app/)**
+👉 **[Kunjungi Website It's Tasty di Sini](https://its-tasty.vercel.app/)**
 
 ---
 
