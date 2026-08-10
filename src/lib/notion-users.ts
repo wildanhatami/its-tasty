@@ -13,6 +13,45 @@ export interface NotionUser {
   createdAt: string;
 }
 
+const MAX_RETRIES = 3;
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+
+interface NotionErrorLike {
+  status?: number;
+  retryAfter?: number;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Retry dengan exponential backoff untuk error transien Notion (rate-limit
+ * 429 & error 5xx). Error non-transien (401 token salah, 400, 404, dsb.)
+ * langsung dilempar agar terlihat jelas di log — tidak ada kegagalan diam-diam.
+ */
+async function withRetry<T>(fn: () => Promise<T>, context: string): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      const err = error as NotionErrorLike;
+      const status = err?.status;
+      if (status === undefined || !RETRYABLE_STATUS.has(status)) throw error;
+      const waitMs = err.retryAfter
+        ? err.retryAfter * 1000
+        : 350 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+      console.warn(
+        `[notion-users] ${context}: percobaan ke-${attempt + 1} gagal (status ${status}), retry dalam ${waitMs}ms.`
+      );
+      await sleep(waitMs);
+    }
+  }
+  throw lastError;
+}
+
 /**
  * Cari user berdasarkan email di Notion Users Database.
  */
@@ -24,18 +63,38 @@ export async function getUserByEmail(email: string): Promise<NotionUser | null> 
   }
 
   try {
-    const results = await collectPaginatedAPI(notion.dataSources.query, {
-      data_source_id: databaseId,
-      filter: {
-        property: 'Email',
-        email: { equals: email },
-      },
-    });
+    const results = await withRetry(
+      () =>
+        collectPaginatedAPI(notion.dataSources.query, {
+          data_source_id: databaseId,
+          filter: {
+            property: 'Email',
+            email: { equals: email },
+          },
+        }),
+      `getUserByEmail:${email}`
+    );
 
     if (results.length === 0) return null;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return mapNotionPageToUser(results[0] as any);
+    const users = results.map((page) => mapNotionPageToUser(page as any));
+
+    // Duplikat halaman untuk satu email bisa terjadi akibat race login lama
+    // (mis. halaman 'customer' terbuat dari createUser yang salah sasaran).
+    // Agar role tidak pernah "turun" ke customer secara acak, selalu pilih
+    // halaman dengan role 'admin' bila ada.
+    const admin = users.find((u) => u.role === 'admin');
+    if (admin) {
+      if (users.length > 1) {
+        console.warn(
+          `[notion-users] Ditemukan ${users.length} halaman untuk email ${email}; ` +
+            `gunakan halaman dengan role 'admin'.`
+        );
+      }
+      return admin;
+    }
+    return users[0];
   } catch (error) {
     console.error('[notion-users] getUserByEmail error:', {
       email,
@@ -62,26 +121,30 @@ export async function createUser(data: {
   }
 
   try {
-    const page = await notion.pages.create({
-      parent: { type: 'data_source_id', data_source_id: databaseId },
-      properties: {
-        Name: {
-          title: [{ text: { content: data.name } }],
-        },
-        Email: {
-          email: data.email,
-        },
-        GoogleId: {
-          rich_text: [{ text: { content: data.googleId } }],
-        },
-        Role: {
-          select: { name: data.role ?? 'customer' },
-        },
-        CreatedAt: {
-          date: { start: new Date().toISOString() },
-        },
-      },
-    });
+    const page = await withRetry(
+      () =>
+        notion.pages.create({
+          parent: { type: 'data_source_id', data_source_id: databaseId },
+          properties: {
+            Name: {
+              title: [{ text: { content: data.name } }],
+            },
+            Email: {
+              email: data.email,
+            },
+            GoogleId: {
+              rich_text: [{ text: { content: data.googleId } }],
+            },
+            Role: {
+              select: { name: data.role ?? 'customer' },
+            },
+            CreatedAt: {
+              date: { start: new Date().toISOString() },
+            },
+          },
+        }),
+      `createUser:${data.email}`
+    );
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return mapNotionPageToUser(page as any);
@@ -97,6 +160,11 @@ export async function createUser(data: {
 
 /**
  * Ambil atau buat user saat login Google OAuth.
+ *
+ * Anti-race: setelah create, hasil dikonfirmasi ulang lewat query. Query Notion
+ * tidak eventually-consistent — halaman yang baru dibuat bisa saja belum muncul
+ * pada request berikutnya, dan dua request login bersamaan bisa saling menimpa.
+ * Konfirmasi ulang memastikan hasil akhir selalu halaman yang benar-benar ada.
  */
 export async function getOrCreateUser(data: {
   name: string;
@@ -105,7 +173,12 @@ export async function getOrCreateUser(data: {
 }): Promise<NotionUser | null> {
   const existing = await getUserByEmail(data.email);
   if (existing) return existing;
-  return createUser(data);
+
+  const created = await createUser(data);
+  if (!created) return null;
+
+  const confirmed = await getUserByEmail(data.email);
+  return confirmed ?? created;
 }
 
 /**
