@@ -75,7 +75,7 @@ export default function UserManagement({ initialUsers }: UserManagementProps) {
 
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-serif text-lg font-semibold text-brand-brown">
+          <h3 className="text-lg font-semibold text-brand-brown">
             Pengguna Terdaftar ({users.length})
           </h3>
           <p className="text-xs text-brand-gray mt-0.5">

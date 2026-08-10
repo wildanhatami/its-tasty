@@ -17,7 +17,7 @@ export default async function AdminLayout({
           <p className="text-xs font-bold uppercase tracking-widest text-brand-terracotta mb-1">
             Panel Admin
           </p>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-brand-brown">
+          <h1 className="text-2xl md:text-3xl font-bold text-brand-brown">
             Dashboard It&apos;s Tasty
           </h1>
           <p className="text-brand-gray text-xs md:text-sm mt-0.5">

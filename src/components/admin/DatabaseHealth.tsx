@@ -106,7 +106,7 @@ export default function DatabaseHealth({
             {allReady ? <ShieldCheck size={20} /> : <AlertTriangle size={20} />}
           </div>
           <div>
-            <p className="font-serif font-bold text-brand-brown">
+            <p className="font-bold text-brand-brown">
               {allReady ? "Semua database sehat" : "Perlu perbaikan schema"}
             </p>
             <p className="text-xs text-brand-gray mt-0.5">
@@ -155,7 +155,7 @@ export default function DatabaseHealth({
                   <Database size={18} />
                 </div>
                 <div>
-                  <h4 className="font-serif font-semibold text-brand-brown">{db.label}</h4>
+                  <h4 className="font-semibold text-brand-brown">{db.label}</h4>
                   <p className="text-[11px] text-brand-gray font-mono">{db.envVar}</p>
                 </div>
               </div>

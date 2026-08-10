@@ -143,7 +143,7 @@ export default function TestimonialManagement({
       )}
 
       <div className="flex items-center justify-between">
-        <h3 className="font-serif text-lg font-semibold text-brand-brown">
+        <h3 className="text-lg font-semibold text-brand-brown">
           Daftar Testimoni ({items.length})
         </h3>
         <button
@@ -191,7 +191,7 @@ export default function TestimonialManagement({
               {/* Konten */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-serif text-base font-bold text-brand-brown truncate">
+                  <h3 className="text-base font-bold text-brand-brown truncate">
                     {t.name}
                   </h3>
                   <span className="flex items-center gap-0.5 text-amber-500">
@@ -428,7 +428,7 @@ function ModalShell({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-serif text-xl font-bold text-brand-brown">{title}</h3>
+          <h3 className="text-xl font-bold text-brand-brown">{title}</h3>
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-brand-light-cream text-brand-gray flex items-center justify-center hover:bg-brand-brown/10 transition-colors"

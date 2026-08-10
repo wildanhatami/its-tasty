@@ -77,7 +77,7 @@ export default function OrderManagement({ initialOrders }: OrderManagementProps)
 
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-serif text-lg font-semibold text-brand-brown">
+          <h3 className="text-lg font-semibold text-brand-brown">
             Daftar Pesanan ({orders.length})
           </h3>
           <p className="text-xs text-brand-gray mt-0.5">
@@ -188,7 +188,7 @@ export default function OrderManagement({ initialOrders }: OrderManagementProps)
 
                 <div className="text-right">
                   <span className="text-brand-gray mr-2">Total Harga:</span>
-                  <span className="font-serif text-lg font-bold text-brand-terracotta">
+                  <span className="text-lg font-bold text-brand-terracotta">
                     Rp {order.totalAmount.toLocaleString("id-ID")}
                   </span>
                 </div>
@@ -216,7 +216,7 @@ export default function OrderManagement({ initialOrders }: OrderManagementProps)
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <h4 className="font-serif text-lg font-bold text-brand-brown">
+                <h4 className="text-lg font-bold text-brand-brown">
                   Bukti Pembayaran Pelanggan
                 </h4>
                 <button

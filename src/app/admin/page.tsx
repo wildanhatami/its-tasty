@@ -56,7 +56,7 @@ export default async function AdminDashboard() {
                 <Icon size={18} />
               </div>
               <div>
-                <p className="text-xl md:text-2xl font-serif font-bold text-brand-brown">
+                <p className="text-xl md:text-2xl font-bold text-brand-brown">
                   {stat.value}
                 </p>
                 <p className="text-[11px] md:text-xs text-brand-gray mt-0.5">{stat.label}</p>
@@ -69,7 +69,7 @@ export default async function AdminDashboard() {
       <div className="bg-white rounded-2xl border border-brand-brown/8 p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="font-serif text-xl font-bold text-brand-brown">
+            <h2 className="text-xl font-bold text-brand-brown">
               Produk Terbaru
             </h2>
             <p className="text-xs text-brand-gray mt-0.5">

@@ -9,7 +9,7 @@ export default async function AdminDatabasePage() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="font-serif text-2xl font-bold text-brand-brown">
+        <h2 className="text-2xl font-bold text-brand-brown">
           Kesehatan Database Notion
         </h2>
         <p className="text-sm text-brand-gray mt-1">

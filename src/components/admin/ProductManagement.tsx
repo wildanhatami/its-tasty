@@ -90,7 +90,7 @@ export default function ProductManagement({
           description: editing.description,
           isActive: editing.isActive,
           isBestseller: editing.isBestseller,
-          sizes: editing.sizes,
+          sizes: editing.sizes.filter((s) => s.size.trim() && !isNaN(s.price)),
         }),
       });
       setProducts((prev) =>
@@ -119,7 +119,7 @@ export default function ProductManagement({
     setCreating({
       name: "",
       description: "",
-      sizes: [{ size: "", price: 0 }],
+      sizes: [{ size: "", price: NaN }],
       isActive: true,
       isBestseller: false,
       image: null,
@@ -264,7 +264,7 @@ export default function ProductManagement({
 
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="font-serif text-lg font-semibold text-brand-brown">
+          <h3 className="text-lg font-semibold text-brand-brown">
             Daftar Produk ({products.length})
           </h3>
         </div>
@@ -327,7 +327,7 @@ export default function ProductManagement({
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-serif text-lg font-bold text-brand-brown truncate">
+                  <h3 className="text-lg font-bold text-brand-brown truncate">
                     {product.name}
                   </h3>
                   {product.isBestseller && (
@@ -362,17 +362,17 @@ export default function ProductManagement({
               </div>
 
               {/* Aksi */}
-              <div className="flex md:flex-col gap-2 shrink-0">
+              <div className="grid grid-cols-3 md:grid-cols-1 gap-2 shrink-0">
                 <button
                   onClick={() => openEdit(product)}
-                  className="flex-1 md:flex-none flex items-center justify-center gap-1.5 text-xs font-semibold text-brand-brown bg-brand-light-cream hover:bg-brand-brown/10 px-4 py-2 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-brand-brown bg-brand-light-cream hover:bg-brand-brown/10 px-2 md:px-4 py-2 rounded-lg transition-colors"
                 >
                   <Pencil size={13} />
                   Edit
                 </button>
                 <button
                   onClick={() => handleToggleActive(product)}
-                  className="flex-1 md:flex-none flex items-center justify-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg transition-colors bg-brand-light-cream hover:bg-brand-brown/10 text-brand-brown"
+                  className="w-full flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2 md:px-4 py-2 rounded-lg transition-colors bg-brand-light-cream hover:bg-brand-brown/10 text-brand-brown"
                   title={product.isActive ? "Sembunyikan" : "Tampilkan"}
                 >
                   {product.isActive ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -380,7 +380,7 @@ export default function ProductManagement({
                 </button>
                 <button
                   onClick={() => setDeleting(product)}
-                  className="flex-1 md:flex-none flex items-center justify-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 px-4 py-2 rounded-lg transition-colors"
+                  className="w-full flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 px-2 md:px-4 py-2 rounded-lg transition-colors"
                 >
                   <Trash2 size={13} />
                   Hapus
@@ -419,7 +419,10 @@ export default function ProductManagement({
                 </label>
                 <div className="space-y-2">
                   {editing.sizes.map((sizeOpt, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
+                    <div
+                      key={idx}
+                      className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_1fr_auto] gap-2 items-center"
+                    >
                       <input
                         value={sizeOpt.size}
                         onChange={(e) => {
@@ -428,32 +431,33 @@ export default function ProductManagement({
                           setEditing({ ...editing, sizes });
                         }}
                         placeholder="Ukuran (cth: 12cm)"
-                        className="w-1/2 rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
+                        className="w-full rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
                       />
                       <input
                         type="number"
                         min={0}
-                        value={sizeOpt.price}
+                        value={Number.isNaN(sizeOpt.price) ? "" : sizeOpt.price}
                         onChange={(e) => {
                           const sizes = [...editing.sizes];
                           sizes[idx] = {
                             ...sizes[idx],
-                            price: Number(e.target.value),
+                            price:
+                              e.target.value === "" ? NaN : Number(e.target.value),
                           };
                           setEditing({ ...editing, sizes });
                         }}
                         placeholder="Harga (Rp)"
-                        className="flex-1 rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
+                        className="w-full col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
                       />
                       <button
                         onClick={() => {
                           const sizes = editing.sizes.filter((_, i) => i !== idx);
                           setEditing({ ...editing, sizes });
                         }}
-                        className="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition-colors shrink-0"
+                        className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition-colors shrink-0 col-start-2 row-start-1 sm:col-start-3"
                         title="Hapus ukuran"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={15} />
                       </button>
                     </div>
                   ))}
@@ -462,7 +466,7 @@ export default function ProductManagement({
                   onClick={() =>
                     setEditing({
                       ...editing,
-                      sizes: [...editing.sizes, { size: "", price: 0 }],
+                      sizes: [...editing.sizes, { size: "", price: NaN }],
                     })
                   }
                   className="mt-2 flex items-center gap-1.5 text-sm font-medium text-brand-terracotta hover:text-brand-terracotta-hover transition-colors"
@@ -603,7 +607,10 @@ export default function ProductManagement({
                 </label>
                 <div className="space-y-2">
                   {creating.sizes.map((sizeOpt, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
+                    <div
+                      key={idx}
+                      className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_1fr_auto] gap-2 items-center"
+                    >
                       <input
                         value={sizeOpt.size}
                         onChange={(e) => {
@@ -612,33 +619,34 @@ export default function ProductManagement({
                           setCreating({ ...creating, sizes });
                         }}
                         placeholder="Ukuran (cth: 12cm)"
-                        className="w-1/2 rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
+                        className="w-full rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
                       />
                       <input
                         type="number"
                         min={0}
-                        value={sizeOpt.price}
+                        value={Number.isNaN(sizeOpt.price) ? "" : sizeOpt.price}
                         onChange={(e) => {
                           const sizes = [...creating.sizes];
                           sizes[idx] = {
                             ...sizes[idx],
-                            price: Number(e.target.value),
+                            price:
+                              e.target.value === "" ? NaN : Number(e.target.value),
                           };
                           setCreating({ ...creating, sizes });
                         }}
                         placeholder="Harga (Rp)"
-                        className="flex-1 rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
+                        className="w-full col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 rounded-xl border border-brand-brown/15 bg-brand-cream px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-terracotta/40"
                       />
                       <button
                         onClick={() => {
                           const sizes = creating.sizes.filter((_, i) => i !== idx);
                           setCreating({ ...creating, sizes });
                         }}
-                        className="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition-colors shrink-0"
+                        className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition-colors shrink-0 col-start-2 row-start-1 sm:col-start-3"
                         title="Hapus ukuran"
                         disabled={creating.sizes.length === 1}
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={15} />
                       </button>
                     </div>
                   ))}
@@ -647,7 +655,7 @@ export default function ProductManagement({
                   onClick={() =>
                     setCreating({
                       ...creating,
-                      sizes: [...creating.sizes, { size: "", price: 0 }],
+                      sizes: [...creating.sizes, { size: "", price: NaN }],
                     })
                   }
                   className="mt-2 flex items-center gap-1.5 text-sm font-medium text-brand-terracotta hover:text-brand-terracotta-hover transition-colors"
@@ -761,7 +769,7 @@ function ModalShell({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-serif text-xl font-bold text-brand-brown">
+          <h3 className="text-xl font-bold text-brand-brown">
             {title}
           </h3>
           <button
