@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createOrder, OrderItemInput } from '@/lib/notion';
 import { errorMessage } from '@/lib/error';
+import { PRICE_PER_KARTU, PRODUCTS_PER_KARTU } from '@/lib/order-pricing';
 
 export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const customerName = formData.get('customerName') as string;
     const customerEmail = formData.get('customerEmail') as string;
-    const totalAmount = Number(formData.get('totalAmount'));
     const orderMethod = formData.get('orderMethod') as string;
     const paymentMethod = formData.get('paymentMethod') as string;
     const itemsJson = formData.get('items') as string;
@@ -26,11 +26,30 @@ export async function POST(request: Request) {
       }
     }
 
+    if (items.length === 0) {
+      return NextResponse.json({ error: 'Pesanan tidak memiliki item' }, { status: 400 });
+    }
+
+    // Total dihitung ulang di server dengan aturan "per kartu"
+    // (1 kartu = 2 produk, harga tetap per kartu) agar tidak bisa diubah klien.
+    const totalKartu = items.reduce((sum, item) => {
+      const kartu = item.kartu ?? Math.ceil(item.quantity / PRODUCTS_PER_KARTU);
+      return sum + kartu;
+    }, 0);
+    const computedTotal = totalKartu * PRICE_PER_KARTU;
+
     const result = await createOrder({
       customerName: customerName.trim(),
       customerEmail: customerEmail?.trim() || '',
-      items,
-      totalAmount,
+      items: items.map((item) => ({
+        productId: item.productId,
+        productName: item.productName,
+        size: item.size,
+        quantity: item.quantity,
+        kartu: item.kartu ?? Math.ceil(item.quantity / PRODUCTS_PER_KARTU),
+        price: PRICE_PER_KARTU,
+      })),
+      totalAmount: computedTotal,
       orderMethod: orderMethod || '',
       paymentMethod: paymentMethod || '',
       paymentProof: paymentProof && paymentProof.size > 0 ? paymentProof : undefined,

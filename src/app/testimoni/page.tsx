@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { getTestimonials } from "@/lib/notion";
-import type { Testimonial } from "@/lib/notion";
 import TestimoniClient from "@/components/TestimoniClient";
 
 export const revalidate = 60;

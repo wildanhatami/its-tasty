@@ -62,7 +62,27 @@ Struktur database yang dibuat:
 
 ID database tersebut sudah terisi otomatis di `.env.local`.
 
-**Memberi role Admin:** di Notion, ubah properti `Role` user menjadi `admin` pada baris user yang diinginkan.
+**Memberi role Admin:** di Notion, ubah properti `Role` user menjadi `admin` pada baris user yang diinginkan — atau langsung dari **Dashboard Admin → Pengguna Terdaftar** (dropdown role per baris). Perubahan role berlaku tanpa login ulang (session di-refresh otomatis setiap ~1 menit).
+
+## 1b. Perapian & Pemeliharaan Schema (setup / migrate)
+
+Database Notion dirapikan lewat satu sumber kebenaran di `src/lib/notion-schema.ts`
+(properti yang diharapkan untuk Produk, Users, Orders, Testimonials).
+
+Jalankan skrip CLI berikut untuk **cek + perbaiki otomatis** seluruh schema:
+
+```bash
+npm run notion:setup        # cek + perbaiki (tambah properti hilang, rename `deskripsi` -> Description, lengkapi opsi select)
+npm run notion:setup -- --check   # hanya cek, tidak menulis apa pun
+```
+
+Skrip membaca ID dari `.env.local`. Jika sebuah ID belum terisi, skrip mencoba
+membuat database baru di bawah database Produk lalu mencetak ID barunya untuk
+ditempel ke `.env.local`.
+
+Alternatif tanpa CLI: sidebar **Dashboard Admin → Database** menampilkan status
+ke-4 database (terhubung/tidak, properti hilang, select kurang opsi) dan tombol
+**"Perbaiki Schema"** memakai logika yang sama.
 
 ## 2. Setup Google OAuth
 
@@ -114,12 +134,20 @@ imagePath: "/qris-itstasty.png",
   - Tampilkan/sembunyikan dari katalog (IsActive)
   - Tandai bestseller
   - Hapus produk (mengarsipkan halaman di Notion)
+- `/admin/orders` — kelola pesanan: lihat detail + bukti bayar, perbarui status.
+- `/admin/users` — daftar pengguna + **ubah role (customer/admin)** dari dashboard.
+- `/admin/testimonials` — kelola testimoni: tambah, tampilkan/sembunyikan, hapus.
+- `/admin/database` — health-check integrasi 4 database Notion + tombol perbaikan schema otomatis.
 
 API pendukung (semua dicek role admin):
 - `GET /api/admin/products`
 - `PATCH /api/admin/products/[id]`
 - `DELETE /api/admin/products/[id]`
 - `POST /api/admin/products/[id]/image` (multipart `file`)
+- `GET /api/admin/orders`, `PATCH /api/admin/orders/[id]`
+- `GET /api/admin/users`, `PATCH /api/admin/users/[id]` (ubah role)
+- `GET|POST /api/admin/testimonials`, `PATCH|DELETE /api/admin/testimonials/[id]`
+- `GET|POST /api/admin/database` (health-check & perbaikan schema)
 
 ### Checkout Pembeli
 Dari kartu produk di `/katalog` (atau beranda), tombol **"Pesan Sekarang"** membuka modal checkout:
@@ -135,6 +163,8 @@ Dari kartu produk di `/katalog` (atau beranda), tombol **"Pesan Sekarang"** memb
 ## 5. Catatan Teknis
 
 - Cache halaman katalog/beranda (ISR 60 detik) otomatis di-revalidate setelah perubahan produk dari admin.
+- Semua query list (produk, pesanan, user, testimoni) memakai pagination penuh
+  (`collectPaginatedAPI`), jadi aman walau data > 100 baris.
 - Foto yang diunggah via API ke Notion memiliki URL sementara (expire 1 jam); kode selalu membaca ulang URL saat render, jadi tidak masalah.
 - Admin dashboard & API memakai `force-dynamic` agar data Notion selalu segar.
 

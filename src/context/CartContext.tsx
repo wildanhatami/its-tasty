@@ -2,12 +2,14 @@
 
 import { createContext, useContext, useState, useCallback, ReactNode } from "react";
 import { Product, SizeOption } from "@/lib/notion";
+import { PRODUCTS_PER_KARTU, PRICE_PER_KARTU } from "@/lib/order-pricing";
 
 export interface CartItem {
   productId: string;
   productName: string;
   productImage: string;
   size: SizeOption;
+  /** Jumlah kartu (1 kartu = 2 produk) */
   quantity: number;
 }
 
@@ -53,7 +55,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           productName: product.name,
           productImage: product.image,
           size,
-          quantity: 1,
+          quantity: 1, // 1 kartu (isi 2 produk)
         },
       ];
     });
@@ -80,10 +82,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => setItems([]), []);
 
-  const getTotalItems = useCallback(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
+  const getTotalItems = useCallback(
+    () => items.reduce((sum, item) => sum + item.quantity * PRODUCTS_PER_KARTU, 0),
+    [items]
+  );
 
-  const getTotalPrice = useCallback(() =>
-    items.reduce((sum, item) => sum + item.size.price * item.quantity, 0),
+  const getTotalPrice = useCallback(
+    () => items.reduce((sum, item) => sum + item.quantity, 0) * PRICE_PER_KARTU,
     [items]
   );
 

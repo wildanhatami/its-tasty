@@ -6,13 +6,7 @@ import {
   ShoppingBag,
   Eye,
   X,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  FileText,
   Loader2,
-  CalendarDays,
-  CreditCard,
   User,
   Mail,
 } from "lucide-react";
@@ -174,8 +168,11 @@ export default function OrderManagement({ initialOrders }: OrderManagementProps)
                         <span className="font-semibold">{item.productName}</span>
                         <span className="text-brand-gray ml-1.5">({item.size})</span>
                       </div>
-                      <div className="font-mono">
-                        {item.quantity}x — Rp {(item.price * item.quantity).toLocaleString("id-ID")}
+                      <div className="font-mono text-right">
+                        {item.kartu
+                          ? `${item.kartu} kartu · ${item.quantity} pcs — `
+                          : `${item.quantity} pcs — `}
+                        Rp {(item.price * (item.kartu ?? Math.ceil(item.quantity / 2))).toLocaleString("id-ID")}
                       </div>
                     </div>
                   ))}

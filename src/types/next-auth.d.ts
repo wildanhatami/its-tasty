@@ -14,5 +14,6 @@ declare module 'next-auth/jwt' {
   interface JWT extends DefaultJWT {
     role?: UserRole;
     notionUserId?: string;
+    roleCheckedAt?: number;
   }
 }

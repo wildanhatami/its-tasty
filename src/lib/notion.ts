@@ -1,9 +1,6 @@
-import { Client } from '@notionhq/client';
-import { errorMessage } from '@/lib/error';
-
-export const notion = new Client({
-  auth: process.env.NOTION_TOKEN,
-});
+import { collectPaginatedAPI } from "@notionhq/client";
+import { notion, DB_IDS } from "@/lib/notion-config";
+import { errorMessage } from "@/lib/error";
 
 export interface SizeOption {
   size: string;
@@ -27,6 +24,7 @@ export interface Testimonial {
   rating: number;
   text: string;
   product: string;
+  isActive: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,7 +32,7 @@ function mapPageToProduct(page: any): Product {
   const properties = page.properties;
 
   const name = properties.Name?.title?.[0]?.plain_text || 'Unknown Product';
-  const description = (properties.Description || properties.deskripsi)?.rich_text?.[0]?.plain_text || '';
+  const description = properties.Description?.rich_text?.[0]?.plain_text || '';
 
   let image = '';
   const imageFiles = properties.Image?.files || [];
@@ -98,14 +96,14 @@ function mapPageToProduct(page: any): Product {
  * Ambil produk yang aktif (tampil di katalog publik).
  */
 export async function getProducts(): Promise<Product[]> {
-  const databaseId = process.env.NOTION_DATABASE_ID;
+  const databaseId = DB_IDS.products;
   if (!databaseId) {
     console.error("NOTION_DATABASE_ID is not defined.");
     return [];
   }
 
   try {
-    const response = await notion.dataSources.query({
+    const pages = await collectPaginatedAPI(notion.dataSources.query, {
       data_source_id: databaseId,
       filter: {
         property: 'IsActive',
@@ -115,7 +113,7 @@ export async function getProducts(): Promise<Product[]> {
       },
     });
 
-    return response.results.map(mapPageToProduct);
+    return pages.map(mapPageToProduct);
   } catch (error) {
     console.error("Failed to fetch products from Notion:", error);
     return [];
@@ -126,15 +124,15 @@ export async function getProducts(): Promise<Product[]> {
  * Ambil SEMUA produk (termasuk yang tidak aktif) — untuk dashboard admin.
  */
 export async function getAllProducts(): Promise<Product[]> {
-  const databaseId = process.env.NOTION_DATABASE_ID;
+  const databaseId = DB_IDS.products;
   if (!databaseId) return [];
 
   try {
-    const response = await notion.dataSources.query({
+    const pages = await collectPaginatedAPI(notion.dataSources.query, {
       data_source_id: databaseId,
     });
 
-    return response.results.map(mapPageToProduct);
+    return pages.map(mapPageToProduct);
   } catch (error) {
     console.error("[notion] getAllProducts error:", error);
     return [];
@@ -161,7 +159,7 @@ export async function updateProduct(
     const properties: Record<string, any> = {};
 
     if (data.description !== undefined) {
-      properties.deskripsi = {
+      properties.Description = {
         rich_text: data.description
           ? [{ text: { content: data.description } }]
           : [],
@@ -205,11 +203,12 @@ export async function updateProduct(
 }
 
 /**
- * Unggah foto produk baru ke Notion lalu pasang ke properti Image.
- * Batas file tunggal Notion: 20MB (mode single_part).
+ * Unggah sebuah file ke properti Files suatu halaman Notion.
+ * Dipakai untuk foto produk, bukti bayar, dan avatar testimoni.
  */
-export async function uploadProductImage(
+export async function uploadFileToProperty(
   pageId: string,
+  propertyName: string,
   file: { name: string; type: string; data: Blob }
 ): Promise<{ ok: boolean; error?: string }> {
   try {
@@ -230,7 +229,7 @@ export async function uploadProductImage(
     await notion.pages.update({
       page_id: pageId,
       properties: {
-        Image: {
+        [propertyName]: {
           files: [
             {
               type: 'file_upload',
@@ -244,11 +243,23 @@ export async function uploadProductImage(
 
     return { ok: true };
   } catch (error) {
-    console.error("[notion] uploadProductImage error:", error);
-    return { ok: false, error: errorMessage(error, "Gagal mengunggah foto") };
+    console.error(`[notion] uploadFileToProperty(${propertyName}) error:`, error);
+    return { ok: false, error: errorMessage(error, "Gagal mengunggah file") };
   }
 }
 
+/**
+ * Unggah foto produk baru ke Notion lalu pasang ke properti Image.
+ * Batas file tunggal Notion: 20MB (mode single_part).
+ */
+export async function uploadProductImage(
+  pageId: string,
+  file: { name: string; type: string; data: Blob }
+): Promise<{ ok: boolean; error?: string }> {
+  return uploadFileToProperty(pageId, "Image", file);
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapPageToTestimonial(page: any): Testimonial {
   const properties = page.properties;
 
@@ -273,6 +284,7 @@ function mapPageToTestimonial(page: any): Testimonial {
     rating: Math.min(5, Math.max(1, rating)),
     text: review,
     product: properties.Product?.rich_text?.[0]?.plain_text || "",
+    isActive: properties.IsActive?.checkbox ?? true,
   };
 }
 
@@ -295,17 +307,17 @@ export async function deleteProduct(
 }
 
 /**
- * Ambil testimoni aktif dari database Notion.
+ * Ambil testimoni aktif dari database Notion (untuk halaman publik).
  */
 export async function getTestimonials(): Promise<Testimonial[]> {
-  const databaseId = process.env.NOTION_TESTIMONIALS_DATABASE_ID;
+  const databaseId = DB_IDS.testimonials;
   if (!databaseId) {
     console.error("NOTION_TESTIMONIALS_DATABASE_ID is not defined.");
     return [];
   }
 
   try {
-    const response = await notion.dataSources.query({
+    const pages = await collectPaginatedAPI(notion.dataSources.query, {
       data_source_id: databaseId,
       filter: {
         property: "IsActive",
@@ -315,10 +327,72 @@ export async function getTestimonials(): Promise<Testimonial[]> {
       },
     });
 
-    return response.results.map(mapPageToTestimonial);
+    return pages.map(mapPageToTestimonial);
   } catch (error) {
     console.error("Failed to fetch testimonials from Notion:", error);
     return [];
+  }
+}
+
+/**
+ * Ambil SEMUA testimoni (termasuk yang tidak aktif) — untuk dashboard admin.
+ */
+export async function getAllTestimonials(): Promise<Testimonial[]> {
+  const databaseId = DB_IDS.testimonials;
+  if (!databaseId) return [];
+
+  try {
+    const pages = await collectPaginatedAPI(notion.dataSources.query, {
+      data_source_id: databaseId,
+    });
+
+    return pages.map(mapPageToTestimonial);
+  } catch (error) {
+    console.error("[notion] getAllTestimonials error:", error);
+    return [];
+  }
+}
+
+export interface UpdateTestimonialInput {
+  isActive?: boolean;
+  review?: string;
+  product?: string;
+  rating?: number;
+}
+
+/**
+ * Perbarui testimoni (visibilitas IsActive, isi review, dsb.).
+ */
+export async function updateTestimonial(
+  pageId: string,
+  data: UpdateTestimonialInput
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const properties: Record<string, any> = {};
+
+    if (data.isActive !== undefined) {
+      properties.IsActive = { checkbox: data.isActive };
+    }
+    if (data.review !== undefined) {
+      properties.Review = {
+        rich_text: data.review ? [{ text: { content: data.review } }] : [],
+      };
+    }
+    if (data.product !== undefined) {
+      properties.Product = {
+        rich_text: data.product ? [{ text: { content: data.product } }] : [],
+      };
+    }
+    if (data.rating !== undefined) {
+      properties.Rating = { number: data.rating };
+    }
+
+    await notion.pages.update({ page_id: pageId, properties });
+    return { ok: true };
+  } catch (error) {
+    console.error("[notion] updateTestimonial error:", error);
+    return { ok: false, error: errorMessage(error, "Gagal memperbarui testimoni") };
   }
 }
 
@@ -340,6 +414,64 @@ export async function deleteTestimonial(
   }
 }
 
+export interface CreateTestimonialInput {
+  name: string;
+  review?: string;
+  rating?: number;
+  product?: string;
+  isActive?: boolean;
+  avatar?: File;
+}
+
+/**
+ * Buat testimoni baru di Notion Testimonials Database.
+ */
+export async function createTestimonial(
+  data: CreateTestimonialInput
+): Promise<{ ok: boolean; id?: string; error?: string }> {
+  try {
+    const databaseId = DB_IDS.testimonials;
+    if (!databaseId) {
+      return { ok: false, error: "NOTION_TESTIMONIALS_DATABASE_ID tidak dikonfigurasi" };
+    }
+
+    const response = await notion.pages.create({
+      parent: { type: "data_source_id", data_source_id: databaseId },
+      properties: {
+        Name: {
+          title: [{ text: { content: data.name } }],
+        },
+        Review: {
+          rich_text: data.review ? [{ text: { content: data.review } }] : [],
+        },
+        Rating: {
+          number: data.rating ?? 5,
+        },
+        Product: {
+          rich_text: data.product ? [{ text: { content: data.product } }] : [],
+        },
+        IsActive: {
+          checkbox: data.isActive ?? true,
+        },
+      },
+    });
+
+    // Jika ada avatar, upload langsung ke halaman baru
+    if (data.avatar && response.id) {
+      await uploadFileToProperty(response.id, "Avatar", {
+        name: data.avatar.name,
+        type: data.avatar.type,
+        data: data.avatar,
+      });
+    }
+
+    return { ok: true, id: response.id };
+  } catch (error) {
+    console.error("[notion] createTestimonial error:", error);
+    return { ok: false, error: errorMessage(error, "Gagal membuat testimoni") };
+  }
+}
+
 export interface CreateProductInput {
   name: string;
   description?: string;
@@ -356,7 +488,7 @@ export async function createProduct(
   data: CreateProductInput
 ): Promise<{ ok: boolean; error?: string; id?: string }> {
   try {
-    const databaseId = process.env.NOTION_DATABASE_ID;
+    const databaseId = DB_IDS.products;
     if (!databaseId) {
       return { ok: false, error: "NOTION_DATABASE_ID tidak dikonfigurasi" };
     }
@@ -375,7 +507,7 @@ export async function createProduct(
     };
 
     if (data.description) {
-      properties.deskripsi = {
+      properties.Description = {
         rich_text: [{ text: { content: data.description } }],
       };
     }
@@ -421,7 +553,11 @@ export interface OrderItemInput {
   productId: string;
   productName: string;
   size: string;
+  /** Jumlah pcs pesanan (2 pcs = 1 kartu) */
   quantity: number;
+  /** Jumlah kartu — 1 kartu berisi 2 produk */
+  kartu?: number;
+  /** Harga per kartu (tetap) */
   price: number;
 }
 
@@ -488,15 +624,15 @@ function mapPageToOrder(page: any): Order {
  * Ambil SEMUA pesanan dari Notion Orders Database.
  */
 export async function getOrders(): Promise<Order[]> {
-  const databaseId = process.env.NOTION_ORDERS_DATABASE_ID;
+  const databaseId = DB_IDS.orders;
   if (!databaseId) return [];
 
   try {
-    const response = await notion.dataSources.query({
+    const pages = await collectPaginatedAPI(notion.dataSources.query, {
       data_source_id: databaseId,
     });
 
-    return response.results.map(mapPageToOrder);
+    return pages.map(mapPageToOrder);
   } catch (error) {
     console.error("[notion] getOrders error:", error);
     return [];
@@ -543,7 +679,7 @@ export async function createOrder(
   data: CreateOrderInput
 ): Promise<{ ok: boolean; id?: string; error?: string }> {
   try {
-    const databaseId = process.env.NOTION_ORDERS_DATABASE_ID;
+    const databaseId = DB_IDS.orders;
     if (!databaseId) {
       return { ok: false, error: "NOTION_ORDERS_DATABASE_ID tidak dikonfigurasi" };
     }
@@ -600,39 +736,5 @@ export async function uploadOrderPaymentProof(
   orderId: string,
   file: { name: string; type: string; data: Blob }
 ): Promise<{ ok: boolean; error?: string }> {
-  try {
-    const upload = await notion.fileUploads.create({
-      mode: "single_part",
-      filename: file.name,
-      content_type: file.type,
-    });
-
-    await notion.fileUploads.send({
-      file_upload_id: upload.id,
-      file: {
-        filename: file.name,
-        data: file.data,
-      },
-    });
-
-    await notion.pages.update({
-      page_id: orderId,
-      properties: {
-        PaymentProof: {
-          files: [
-            {
-              type: "file_upload",
-              file_upload: { id: upload.id },
-              name: file.name,
-            },
-          ],
-        },
-      },
-    });
-
-    return { ok: true };
-  } catch (error) {
-    console.error("[notion] uploadOrderPaymentProof error:", error);
-    return { ok: false, error: errorMessage(error, "Gagal mengunggah bukti bayar") };
-  }
+  return uploadFileToProperty(orderId, "PaymentProof", file);
 }

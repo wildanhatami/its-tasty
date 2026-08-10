@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { CartItem } from "@/context/CartContext";
 import { useCart } from "@/context/CartContext";
+import { PRICE_PER_KARTU, PRODUCTS_PER_KARTU } from "@/lib/order-pricing";
 import {
   WA_NUMBER,
   STORE_SCHEDULE,
@@ -60,7 +61,13 @@ export default function CheckoutModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const totalPrice = items.reduce((sum, item) => sum + item.size.price * item.quantity, 0);
+  // 1 kartu = 2 produk, harga tetap per kartu
+  const totalKartu = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPcs = items.reduce(
+    (sum, item) => sum + item.quantity * PRODUCTS_PER_KARTU,
+    0
+  );
+  const totalPrice = totalKartu * PRICE_PER_KARTU;
   const formattedTotal = totalPrice.toLocaleString("id-ID");
 
   const orderMethodLabel =
@@ -101,8 +108,9 @@ export default function CheckoutModal({
         productId: i.productId,
         productName: i.productName,
         size: i.size.size,
-        quantity: i.quantity,
-        price: i.size.price,
+        quantity: i.quantity * PRODUCTS_PER_KARTU,
+        kartu: i.quantity,
+        price: PRICE_PER_KARTU,
       }));
 
       const formData = new FormData();
@@ -138,8 +146,10 @@ export default function CheckoutModal({
         (item, idx) =>
           `${idx + 1}. 🍰 ${item.productName}\n` +
           `   📏 Ukuran: ${item.size.size}\n` +
-          `   🔢 Jumlah: ${item.quantity}\n` +
-          `   💰 Harga: Rp ${(item.size.price * item.quantity).toLocaleString("id-ID")}`
+          `   🔢 Jumlah: ${item.quantity} kartu (isi ${item.quantity * PRODUCTS_PER_KARTU} pcs)\n` +
+          `   💰 Harga: ${item.quantity} × Rp ${PRICE_PER_KARTU.toLocaleString("id-ID")} = Rp ${(
+            item.quantity * PRICE_PER_KARTU
+          ).toLocaleString("id-ID")}`
       )
       .join("\n\n");
 
@@ -252,7 +262,7 @@ export default function CheckoutModal({
                     Ringkasan Order
                   </p>
                   <div className="flex justify-between text-sm text-brand-brown">
-                    <span>Jumlah Item ({items.length})</span>
+                    <span>Jumlah ({totalKartu} kartu · {totalPcs} pcs)</span>
                     <span className="font-semibold">Rp {formattedTotal}</span>
                   </div>
                   <div className="flex justify-between text-sm text-brand-brown">
@@ -312,11 +322,11 @@ export default function CheckoutModal({
                             {item.productName}
                           </p>
                           <p className="text-xs text-brand-gray">
-                            Ukuran {item.size.size} ({item.quantity}x)
+                            Ukuran {item.size.size} · {item.quantity} kartu (isi {item.quantity * PRODUCTS_PER_KARTU} pcs)
                           </p>
                         </div>
                         <p className="font-serif font-bold text-brand-terracotta whitespace-nowrap text-sm">
-                          Rp {(item.size.price * item.quantity).toLocaleString("id-ID")}
+                          Rp {(item.quantity * PRICE_PER_KARTU).toLocaleString("id-ID")}
                         </p>
                       </div>
                     ))}

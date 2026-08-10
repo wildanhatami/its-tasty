@@ -5,10 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
+import { PRICE_PER_KARTU, PRODUCTS_PER_KARTU } from "@/lib/order-pricing";
 import CheckoutModal from "./CheckoutModal";
 
 export default function CartModal() {
-  const { items, isOpen, closeCart, updateQuantity, removeFromCart, getTotalPrice, clearCart } = useCart();
+  const { items, isOpen, closeCart, updateQuantity, removeFromCart, getTotalPrice } = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   if (!isOpen) return null;
@@ -89,8 +90,11 @@ export default function CartModal() {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-brand-brown truncate">{item.productName}</p>
                       <p className="text-xs text-brand-gray">Ukuran: {item.size.size}</p>
+                      <p className="text-xs text-brand-gray">
+                        {item.quantity} kartu · isi {item.quantity * PRODUCTS_PER_KARTU} pcs
+                      </p>
                       <p className="font-serif font-bold text-brand-terracotta text-sm mt-1">
-                        Rp {(item.size.price * item.quantity).toLocaleString("id-ID")}
+                        Rp {(item.quantity * PRICE_PER_KARTU).toLocaleString("id-ID")}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-2">
@@ -129,6 +133,9 @@ export default function CartModal() {
                       Rp {formattedTotal}
                     </span>
                   </div>
+                  <p className="text-[11px] text-brand-gray/70 -mt-2">
+                    1 kartu = {PRODUCTS_PER_KARTU} produk · harga per kartu Rp {PRICE_PER_KARTU.toLocaleString("id-ID")}
+                  </p>
                   <button
                     onClick={() => setCheckoutOpen(true)}
                     className="w-full flex items-center justify-center gap-2 bg-brand-terracotta hover:bg-brand-terracotta-hover text-white font-semibold py-4 rounded-xl transition-all active:scale-95 shadow-sm cursor-pointer"

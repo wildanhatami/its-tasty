@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Build output dari vercel/edge (bukan kode aplikasi)
+    ".vercel/**",
   ]),
 ]);
 

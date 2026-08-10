@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { motion, Variants } from "framer-motion";
 import { Star, MessageSquare, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
@@ -70,26 +70,6 @@ function TestimonialCard({ t }: { t: Testimonial }) {
   );
 }
 
-function SkeletonCard() {
-  return (
-    <div className="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-brand-brown/5 flex flex-col w-[80vw] max-w-[300px] md:max-w-none md:w-[420px] snap-start shrink-0 animate-pulse">
-      <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
-        <div className="w-12 h-12 rounded-full bg-brand-brown/10 shrink-0" />
-        <div className="flex-1 space-y-2">
-          <div className="h-4 bg-brand-brown/10 rounded w-24" />
-          <div className="h-3 bg-brand-brown/5 rounded w-16" />
-        </div>
-      </div>
-      <div className="space-y-2 flex-grow">
-        <div className="h-3 bg-brand-brown/5 rounded w-full" />
-        <div className="h-3 bg-brand-brown/5 rounded w-3/4" />
-        <div className="h-3 bg-brand-brown/5 rounded w-5/6" />
-      </div>
-      <div className="h-3 bg-brand-brown/5 rounded w-20 mt-8" />
-    </div>
-  );
-}
-
 function EmptyState() {
   return (
     <div className="py-16 text-center space-y-4">
@@ -104,15 +84,6 @@ function EmptyState() {
 
 export default function TestimoniClient({ testimonials }: { testimonials: Testimonial[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [inquiryType, setInquiryType] = useState("Pesanan Custom Cake");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const inquiryOptions = [
-    "Pesanan Custom Cake",
-    "Corporate Hampers / Bulk Order",
-    "Catering Dessert Box",
-    "Lainnya",
-  ];
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -120,8 +91,6 @@ export default function TestimoniClient({ testimonials }: { testimonials: Testim
       scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
     }
   };
-
-  const waHref = `https://wa.me/6285718314942?text=Halo%20Admin%20It's%20Tasty,%20saya%20tertarik%20dengan%20${encodeURIComponent(inquiryType)}`;
 
   return (
     <div className="flex flex-col items-center w-full pt-10 md:pt-16 pb-16 md:pb-24">

@@ -9,6 +9,8 @@ import {
   ShoppingBag,
   Users,
   LogOut,
+  Database,
+  MessageSquareQuote,
 } from "lucide-react";
 
 const links = [
@@ -16,6 +18,8 @@ const links = [
   { name: "Manajemen Produk", href: "/admin/products", icon: Package },
   { name: "Kelola Pesanan", href: "/admin/orders", icon: ShoppingBag },
   { name: "Pengguna Terdaftar", href: "/admin/users", icon: Users },
+  { name: "Testimoni", href: "/admin/testimonials", icon: MessageSquareQuote },
+  { name: "Database", href: "/admin/database", icon: Database },
 ];
 
 export default function AdminHeader() {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Package, Eye, EyeOff, Users, ShoppingBag, ArrowRight } from "lucide-react";
+import { Package, Eye, Users, ShoppingBag, ArrowRight } from "lucide-react";
 import { getAllProducts, getOrders } from "@/lib/notion";
 import { getAllUsers } from "@/lib/notion-users";
 

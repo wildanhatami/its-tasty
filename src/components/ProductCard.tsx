@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, Variants } from "framer-motion";
 import { ShoppingBag, Check } from "lucide-react";
 import { Product } from "@/lib/notion";
+import { PRICE_PER_KARTU, PRODUCTS_PER_KARTU } from "@/lib/order-pricing";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 
@@ -17,10 +18,8 @@ export default function ProductCard({ product, isPriority }: { product: Product;
   const [added, setAdded] = useState(false);
   const { addToCart } = useCart();
 
-  // Safely fallback if sizes array is somehow empty
-  const selectedSize = product.sizes[selectedSizeIdx] || { size: "10cm", price: 0 };
-
-  const formattedPrice = selectedSize.price.toLocaleString("id-ID");
+  // Harga tetap per kartu (1 kartu = 2 produk)
+  const formattedPrice = PRICE_PER_KARTU.toLocaleString("id-ID");
 
   const handleAddToCart = () => {
     addToCart(product, selectedSizeIdx);
@@ -78,9 +77,14 @@ export default function ProductCard({ product, isPriority }: { product: Product;
         )}
 
         {/* Price */}
-        <p className="font-serif text-sm sm:text-base md:text-xl font-bold text-brand-terracotta mb-2 md:mb-4">
-          Rp {formattedPrice}
-        </p>
+        <div className="mb-2 md:mb-4">
+          <p className="font-serif text-sm sm:text-base md:text-xl font-bold text-brand-terracotta">
+            Rp {formattedPrice}
+          </p>
+          <p className="text-[9px] sm:text-[10px] text-brand-gray">
+            / kartu · isi {PRODUCTS_PER_KARTU} produk
+          </p>
+        </div>
 
         {/* Add to Cart Button */}
         <button

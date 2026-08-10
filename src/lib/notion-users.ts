@@ -1,6 +1,5 @@
-import { Client } from '@notionhq/client';
-
-const notion = new Client({ auth: process.env.NOTION_TOKEN });
+import { collectPaginatedAPI } from "@notionhq/client";
+import { notion, DB_IDS } from "@/lib/notion-config";
 
 export type UserRole = 'admin' | 'customer';
 
@@ -18,11 +17,11 @@ export interface NotionUser {
  * Cari user berdasarkan email di Notion Users Database.
  */
 export async function getUserByEmail(email: string): Promise<NotionUser | null> {
-  const databaseId = process.env.NOTION_USERS_DATABASE_ID;
+  const databaseId = DB_IDS.users;
   if (!databaseId) return null;
 
   try {
-    const response = await notion.dataSources.query({
+    const results = await collectPaginatedAPI(notion.dataSources.query, {
       data_source_id: databaseId,
       filter: {
         property: 'Email',
@@ -30,9 +29,10 @@ export async function getUserByEmail(email: string): Promise<NotionUser | null> 
       },
     });
 
-    if (response.results.length === 0) return null;
+    if (results.length === 0) return null;
 
-    return mapNotionPageToUser(response.results[0]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mapNotionPageToUser(results[0] as any);
   } catch (error) {
     console.error('[notion-users] getUserByEmail error:', error);
     return null;
@@ -48,7 +48,7 @@ export async function createUser(data: {
   googleId: string;
   role?: UserRole;
 }): Promise<NotionUser | null> {
-  const databaseId = process.env.NOTION_USERS_DATABASE_ID;
+  const databaseId = DB_IDS.users;
   if (!databaseId) return null;
 
   try {
@@ -73,7 +73,8 @@ export async function createUser(data: {
       },
     });
 
-    return mapNotionPageToUser(page);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mapNotionPageToUser(page as any);
   } catch (error) {
     console.error('[notion-users] createUser error:', error);
     return null;
@@ -97,18 +98,45 @@ export async function getOrCreateUser(data: {
  * Ambil SEMUA user terdaftar di Notion Users Database — untuk dashboard admin.
  */
 export async function getAllUsers(): Promise<NotionUser[]> {
-  const databaseId = process.env.NOTION_USERS_DATABASE_ID;
+  const databaseId = DB_IDS.users;
   if (!databaseId) return [];
 
   try {
-    const response = await notion.dataSources.query({
+    const results = await collectPaginatedAPI(notion.dataSources.query, {
       data_source_id: databaseId,
     });
 
-    return response.results.map(mapNotionPageToUser);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return results.map((page) => mapNotionPageToUser(page as any));
   } catch (error) {
     console.error('[notion-users] getAllUsers error:', error);
     return [];
+  }
+}
+
+/**
+ * Ubah role user (customer/admin) langsung di Notion Users Database.
+ */
+export async function updateUserRole(
+  pageId: string,
+  role: UserRole
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    await notion.pages.update({
+      page_id: pageId,
+      properties: {
+        Role: {
+          select: { name: role },
+        },
+      },
+    });
+    return { ok: true };
+  } catch (error) {
+    console.error('[notion-users] updateUserRole error:', error);
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
