@@ -66,24 +66,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             8000
           );
 
-          if (notionUser) {
-            token.role = notionUser.role;
-            token.notionUserId = notionUser.notionPageId;
-            token.roleCheckedAt = Date.now();
-            if (notionUser.role === 'admin') {
-              console.info('[auth] jwt: role admin berhasil dimuat untuk', user.email);
-            }
-          } else {
-            // Notion berhasil dipanggil tapi user tidak bisa dibuat/ditemukan
-            token.role = 'customer' as UserRole;
-            token.notionUserId = undefined;
-            // Jadwalkan retry cepat (~10 detik) — jangan diam 60 detik
-            token.roleCheckedAt = Date.now() - 50_000;
-            console.warn(
-              '[auth] jwt: notionUser null untuk',
-              user.email,
-              '— cek NOTION_TOKEN & NOTION_USERS_DATABASE_ID di Vercel env vars.'
-            );
+          // getOrCreateUser sekarang melempar error bila gagal, jadi bila sampai
+          // di sini berarti user pasti ada (NotionUser, tidak null).
+          token.role = notionUser.role;
+          token.notionUserId = notionUser.notionPageId;
+          token.roleCheckedAt = Date.now();
+          if (notionUser.role === 'admin') {
+            console.info('[auth] jwt: role admin berhasil dimuat untuk', user.email);
           }
         } catch (error) {
           // Fallback ke role default — jangan crash jwt callback. Tapi jangan
@@ -93,9 +82,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.role = 'customer' as UserRole;
           token.notionUserId = undefined;
           token.roleCheckedAt = Date.now() - 50_000;
+
+          // Log detail error lengkap (status, code, message) agar terlihat
+          // jelas di Vercel Runtime Logs.
+          const err = error as { message?: string; status?: number; code?: string };
           console.error('[auth] jwt: Notion error saat login pertama:', {
             email: user.email,
-            message: error instanceof Error ? error.message : String(error),
+            status: err?.status ?? 'N/A',
+            code: err?.code ?? 'N/A',
+            message: err?.message ?? (error instanceof Error ? error.message : String(error)),
           });
           console.warn('[auth] jwt: role akan dicoba di-refresh lagi dalam ~10 detik.');
         }
@@ -120,7 +115,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             }
           } catch (error) {
             token.roleCheckedAt = Date.now() - 50_000;
-            console.warn('[auth] Refresh role gagal, retry ~10 detik lagi (pakai role lama):', error);
+            const err = error as { message?: string; status?: number; code?: string };
+            console.error('[auth] Refresh role gagal, retry ~10 detik:', {
+              email: token.email,
+              status: err?.status ?? 'N/A',
+              code: err?.code ?? 'N/A',
+              message: err?.message ?? (error instanceof Error ? error.message : String(error)),
+            });
           }
         }
       }
