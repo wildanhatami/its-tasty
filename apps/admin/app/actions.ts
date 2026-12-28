@@ -1,7 +1,7 @@
 "use server";
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
-import { uuid, type Entry } from "@catalog/catalog";
+import { uuid, clean, type Entry, type RecordRow } from "@catalog/catalog";
 import { client, authorize } from "./session";
 
 type DB = Awaited<ReturnType<typeof client>>;
@@ -47,58 +47,65 @@ async function upload(db: DB, file: File) {
     throw e;
   }
 }
-const conflict =
-  "Data berubah atau sudah dihapus oleh admin lain. Muat ulang sebelum menyimpan.";
-export async function change(row: Entry, form: FormData, remove = false) {
+export type Op = "save" | "review" | "publish" | "hide" | "delete" | "discard";
+type Result = {
+  latest?: RecordRow;
+  record?: RecordRow | null;
+  preview?: Entry;
+  error?: string;
+};
+export async function change(
+  action: Op,
+  id: string,
+  rev: number,
+  row?: Entry,
+  form?: FormData,
+): Promise<Result> {
   const db = await client();
   if (!(await authorize(db)))
-    return "Sesi habis atau akses telah dicabut. Silakan masuk ulang.";
-  if (!uuid.test(row.id) || !Number.isInteger(row.revision))
-    return "Data tidak valid.";
-  const table = () => db.from("catalog");
-  let previous: string | null = null;
-  if (row.revision) {
-    const { data } = await table()
-      .select("photo")
-      .eq("id", row.id)
-      .eq("revision", row.revision)
-      .maybeSingle();
-    if (!data) return conflict;
-    previous = data.photo;
-  }
-  let photo = previous;
-  const file = form.get("image");
-  if (!remove && file instanceof File && file.size) {
+    return { error: "Akses dicabut atau sesi berakhir. Masuk kembali." };
+  if (
+    !uuid.test(id) ||
+    !Number.isSafeInteger(rev) ||
+    !["save", "review", "publish", "hide", "discard", "delete"].includes(action)
+  )
+    return { error: "Tindakan tidak valid." };
+  const payload = action === "save" && row ? clean(row) : null;
+  let fresh: string | undefined;
+  const file = form?.get("image");
+  if (payload && file instanceof File && file.size) {
     try {
-      photo = await upload(db, file);
+      fresh = await upload(db, file);
+      payload.photo = fresh;
     } catch {
-      return "Gagal memproses foto. Gunakan JPG, PNG, atau WebP hingga 3,5 MB dan 26 megapiksel.";
+      return {
+        error:
+          "Gagal memproses foto. Gunakan JPG, PNG atau WebP sampai 3,5 MB dan 26 megapiksel.",
+      };
     }
   }
-  const values = {
-    kind: row.kind,
-    name: row.name.trim(),
-    description: row.description.trim(),
-    published: row.published,
-    price: row.price,
-    quantity: row.quantity,
-    variants: row.variants,
-    items: row.items,
-    photo,
-  };
-  const query = remove ? table().delete() : table().update(values);
-  const { data, error } = await (
-    remove || row.revision
-      ? query.eq("id", row.id).eq("revision", row.revision)
-      : table().insert({ ...values, id: row.id })
-  ).select("id");
-  if (error || !data?.length) {
-    if (photo && photo !== previous) await cleanup(db, photo);
-    if (!error) return conflict;
-    if (error.code === "P0001") return error.message;
-    return "Gagal menyimpan. Periksa foto, deskripsi, ukuran, pilihan, dan harga.";
+  const { data, error } = await db.rpc("catalog_change", {
+    action,
+    item_id: id,
+    expected: rev,
+    payload,
+  });
+  if (error || !data) {
+    if (fresh && error?.code === "P0001") await cleanup(db, fresh);
+    let latest: RecordRow | undefined;
+    if (error?.message?.includes("Revisi berubah")) {
+      const res = await db.rpc("catalog_read", { studio: true });
+      latest = res.data?.rows?.find((x: RecordRow) => x.id === id);
+    }
+    return {
+      latest,
+      error:
+        error?.code === "P0001"
+          ? error.message
+          : "Penyimpanan belum terkonfirmasi. Periksa koneksi dan versi terbaru sebelum mencoba lagi.",
+    };
   }
-  if (previous && (previous !== photo || remove)) await cleanup(db, previous);
-  revalidatePath("/");
-  return null;
+  for (const old of data.cleanup || []) await cleanup(db, old);
+  if (action !== "review") revalidatePath("/");
+  return { record: data.record, preview: data.preview };
 }

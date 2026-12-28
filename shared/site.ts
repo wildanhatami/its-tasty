@@ -11,6 +11,7 @@ export type PageData = {
 };
 export type Contacts = {
   slogan: string;
+  service?: string;
   address: string;
   maps: string;
   whatsapp: string;
@@ -71,6 +72,7 @@ export const fields = {
   body: ["Cerita", 3200],
   gallery: ["Judul galeri", 80],
   alt: ["Deskripsi foto untuk pembaca layar", 160],
+  service: ["Informasi layanan (opsional)", 500],
   slogan: ["Slogan", 120],
   address: ["Alamat dapur", 300],
   maps: ["Tautan Google Maps", 1024],
@@ -82,7 +84,15 @@ export type Field = keyof typeof fields;
 export const forms: Record<Section, Field[]> = {
   home: ["location", "title", "accent", "body", "gallery", "alt"],
   about: ["title", "accent", "body", "alt"],
-  contacts: ["slogan", "address", "maps", "whatsapp", "instagram", "tiktok"],
+  contacts: [
+    "slogan",
+    "service",
+    "address",
+    "maps",
+    "whatsapp",
+    "instagram",
+    "tiktok",
+  ],
 };
 export type Values = Partial<Record<Field, string>>;
 export function valuesFor(data: Site, section: Section) {
@@ -109,7 +119,7 @@ export function validate(section: Section, values: Values, hasImage: boolean) {
     if (k === "whatsapp") s = s.replace(/^\+/, "").replace(/[\s()-]/g, "");
     if (k === "alt" && !hasImage) s = "";
     clean[k] = s;
-    if (!s && k !== "accent" && !(k === "alt" && !hasImage))
+    if (!s && k !== "accent" && k !== "service" && !(k === "alt" && !hasImage))
       errors[k] = "Kolom ini wajib diisi.";
     else if (s.length > limit(section, k))
       errors[k] = "Maksimal " + limit(section, k) + " karakter.";

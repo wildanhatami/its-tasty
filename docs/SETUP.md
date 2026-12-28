@@ -23,14 +23,16 @@ Gunakan Chrome lokal melalui `CHROME_PATH` atau pasang Chromium dengan `npx play
 
 - `node tests/empty.cjs` memerlukan katalog kosong dan `ADMIN` yang menunjuk ke origin admin. Periksa pengalihan katalog, halaman lama, keterbacaan beranda, pembatasan foto dan dashboard.
 - `node tests/photos.cjs` memerlukan produk berfoto yang sudah terbit di Preview. Untuk Preview terlindungi, berikan URL akses sementara ke proses melalui `PREVIEW_ACCESS` dengan origin yang sama. Jangan mencetak atau menyimpan tautan. Uji lima sesi baru per lebar layar dan kunjungan ulang. Batas median foto pertama 2.000 ms. LCP dicatat terpisah. Ulangi setelah mengganti foto dan setelah satu jam.
-- Jalankan `supabase/tests/catalog.sql` hanya di proyek uji. Identitas simulasi dan transaksi uji dibatalkan. Uji juga dengan sesi Google sungguhan saat akses diaktifkan dan dicabut. Pastikan foto draf tidak tersedia bagi anonim.
+- Jalankan `node --experimental-strip-types --test tests/*.mjs` dan jalankan `supabase/tests/studio.sql` hanya di proyek uji. `supabase/tests/catalog.sql` menguji format lama sebelum migrasi `catalog_studio`. Identitas simulasi dan transaksi uji dibatalkan. Uji juga dengan sesi Google sungguhan saat akses diaktifkan dan dicabut. Pastikan foto draf tidak tersedia bagi anonim.
 - Periksa harga per ukuran, kedua tipe paket, penggantian foto dan produk terakhir yang dinonaktifkan. Jangan membuat produk uji di Production.
 
 ## Rilis dan pemulihan
 
 Tinjau deployment Preview dari pull request. Verifikasi login dan daftar admin sebelum mengalihkan domain publik. Jangan memasukkan produk contoh. Data katalog dibaca per permintaan sehingga dua proyek tidak perlu saling mengirim kunci invalidasi cache. Foto WebP 480 dan 960 piksel mendapat UUID baru untuk tiap penggantian. Salinan publik yang sudah diunduh dapat bertahan di cache hingga 60 detik. Draf baru hanya dapat dibaca admin.
 
-Jika rilis gagal, kembalikan domain ke deployment Vercel terakhir yang berfungsi melalui Rollback. Jika admin bermasalah, cabut akses tulis dengan menonaktifkan admin terkait sampai perbaikan selesai. Jangan menghapus data Supabase atau arsip Notion. Versi lama situs bergantung pada konfigurasi lamanya. Tinjau pencabutan kredensial lama setelah masa pemulihan berakhir.
+Sebelum menerapkan `catalog_studio`, cadangkan katalog, isi website dan objek Storage. Uji pemulihan di database terisolasi. Pulihkan foto sebelum produknya. Saat memulihkan salinan tabel lama, gunakan pemulihan data sebelum pemasangan trigger agar nomor revisi tetap sama. Bandingkan ID, revisi dan harga. Jalankan migrasi dalam satu transaksi. Versi lama tetap dapat membaca tabel lama tetapi tidak dapat menulis. Periksa data lama yang ditandai sebelum menyimpan ulang. Isi `NEXT_PUBLIC_SITE_URL` di admin jika membutuhkan tautan versi terbit ke origin Preview tertentu.
+
+Setelah kedua aplikasi di lingkungan yang sama siap, periksa akses anonim dan login admin. Buka penulisan dengan `update private.menu_config set writable=true where singleton`. Ulangi pemeriksaan akses. Selama gangguan, ubah nilai ini ke `false` untuk membekukan penyimpanan katalog. Pertahankan draf, foto dan versi terbit. Sebelum penulisan pertama, kedua aplikasi dapat dikembalikan ke deployment terdahulu untuk pembacaan saja. Sesudah ada penulisan, gunakan deployment yang mendukung `catalog_read` dan format baru. Periksa harga, paket, foto dan hak akses sebelum membuka kembali penulisan.
 
 ## Editor situs
 

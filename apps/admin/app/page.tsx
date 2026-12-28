@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { list } from "@catalog/server";
+import { studio } from "@catalog/server";
 import { client, authorize, isOwner, origin } from "./session";
 import { redirect } from "next/navigation";
 import { LogOut, LockKeyhole } from "lucide-react";
@@ -50,7 +50,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
       </main>
     );
   const [entries, owner] = await Promise.all([
-    list(db, false).catch(() => null),
+    studio(db).catch(() => null),
     isOwner(db),
   ]);
   return (
@@ -73,7 +73,17 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
         )}
       </nav>
       {entries ? (
-        <Editor entries={entries} />
+        <Editor
+          initial={entries}
+          publicOrigin={
+            process.env.NEXT_PUBLIC_SITE_URL ||
+            (process.env.VERCEL_ENV === "production"
+              ? "https://its-tasty.vercel.app"
+              : process.env.VERCEL_ENV === "preview"
+                ? null
+                : "http://localhost:3000")
+          }
+        />
       ) : (
         <p role="alert">
           Katalog gagal dimuat.{" "}

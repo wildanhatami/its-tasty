@@ -290,7 +290,7 @@ function Form({
     return (
       <label key={k} htmlFor={k}>
         {label}
-        {k === "body" || k === "address" ? (
+        {k === "body" || k === "address" || k === "service" ? (
           <textarea rows={section === "about" ? 9 : 3} {...props} />
         ) : (
           <input {...props} />
@@ -298,6 +298,11 @@ function Form({
         {errors[k] ? (
           <small id={k + "-error"} className="issue">
             {errors[k]}
+          </small>
+        ) : k === "service" ? (
+          <small>
+            Waktu persiapan, jumlah minimum dan jangkauan pengantaran yang sudah
+            dipastikan.
           </small>
         ) : k === "accent" ? (
           <small>Opsional. Tampil setelah judul utama.</small>

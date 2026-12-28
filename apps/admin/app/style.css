@@ -351,3 +351,186 @@ body.studio [aria-invalid="true"] {
     font-size: 11px;
   }
 }
+body.studio {
+  .inventory-row,
+  .filters,
+  .dual,
+  .compare,
+  .bar,
+  .price-row,
+  .depend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .filters label {
+    min-width: 120px;
+  }
+  .filters label:first-child {
+    flex: 2;
+    min-width: min(100%, 200px);
+  }
+  .inventory-row {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 76px minmax(0, 1fr) auto 20px;
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    margin: 10px 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .inventory-row:hover,
+  .generator:hover {
+    border-color: var(--rust);
+  }
+  .inventory-row small {
+    font-size: 13px;
+  }
+  .inventory-row img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.2;
+  }
+  .bar,
+  .price-row,
+  .pick button {
+    justify-content: space-between;
+  }
+  .price-row,
+  .pick button,
+  .option,
+  .depend,
+  .compare,
+  .edit,
+  .preview-site {
+    overflow-wrap: anywhere;
+  }
+  .dual {
+    align-items: flex-start;
+  }
+  .dual > * {
+    flex: 1 1 42%;
+    min-width: min(100%, 180px);
+  }
+  .option,
+  .generator,
+  .compare,
+  .depend {
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    margin: 16px 0;
+    background: var(--cream);
+  }
+  .generator summary {
+    cursor: pointer;
+    color: var(--rust);
+    font-weight: 500;
+    padding: 6px 0;
+  }
+  .option .toggle {
+    margin: 12px 0;
+  }
+  .option label {
+    margin: 10px 0;
+  }
+  .option[data-error="yes"] {
+    border-color: #ab4021;
+  }
+  .option .bar b,
+  .pick button span {
+    min-width: 0;
+    flex: 1;
+  }
+  .pick {
+    max-height: 245px;
+    overflow: auto;
+  }
+  .pick button {
+    width: 100%;
+    text-align: left;
+    border-radius: 14px;
+    margin: 5px 0;
+  }
+  .compare > div {
+    background: white;
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .price-row {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+  .edit .savebar,
+  .danger,
+  .depend {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: 24px;
+  }
+  .edit small {
+    margin: 4px 0;
+  }
+  .edit img {
+    height: auto;
+    aspect-ratio: 1.2;
+  }
+  .live-link {
+    display: inline-block;
+    padding: 10px 0;
+    text-decoration: underline;
+    color: var(--rust);
+  }
+  button {
+    min-height: 44px;
+  }
+  .edit button:disabled {
+    cursor: not-allowed;
+  }
+  .inventory [role="status"] {
+    margin: 12px 0;
+  }
+  .preview-site .viewport {
+    overscroll-behavior: contain;
+  }
+  @media (max-width: 690px) {
+    .inventory-row {
+      grid-template-columns: 54px minmax(0, 1fr);
+      padding: 13px;
+      gap: 4px 12px;
+    }
+    .inventory-row > span:last-of-type {
+      grid-column: 2;
+      font-size: 12px;
+    }
+    .inventory-row svg:last-child {
+      display: none;
+    }
+    .inventory-row small {
+      font-size: 12px;
+    }
+    .edit {
+      padding: 16px;
+    }
+    .edit .option {
+      padding: 12px;
+    }
+    .edit input,
+    .edit select,
+    .edit textarea {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .part {
+      padding: 12px;
+      font-size: 16px;
+    }
+    .identity {
+      overflow-wrap: anywhere;
+    }
+  }
+}
