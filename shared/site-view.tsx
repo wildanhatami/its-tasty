@@ -124,7 +124,10 @@ export function SiteHeader({ visible }: { visible: boolean }) {
         It’s Tasty
       </a>
       <nav>
-        {visible && <a href="/katalog">Katalog</a>}
+        {visible && (
+          // eslint-disable-next-line @next/next/no-html-link-for-pages -- Baca ulang katalog yang baru diterbitkan.
+          <a href="/katalog">Katalog</a>
+        )}
         <a href="/tentang-kami">Tentang kami</a>
         <a href="#kontak">Kontak</a>
       </nav>
@@ -141,6 +144,7 @@ export function Footer({ contacts: c }: { contacts: Contacts }) {
             It’s Tasty
           </a>
           <p>{c.slogan}</p>
+          {c.service && <p className="service">{c.service}</p>}
         </section>
         {c.address && (
           <section>

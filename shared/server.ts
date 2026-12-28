@@ -1,23 +1,54 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type Entry, uuid } from "./catalog";
 
-export async function list(db: SupabaseClient, publishedOnly: boolean) {
-  const rows: Entry[] = [];
-  for (let start = 0; ; start += 500) {
-    let query = db
-      .from("catalog")
-      .select(
-        "id,kind,name,description,photo,published,variants,items,price,quantity,revision",
-      );
-    if (publishedOnly) query = query.eq("published", true);
-    const { data, error } = await query
-      .order("created_at", { ascending: false })
-      .order("id")
-      .range(start, start + 499);
-    if (error) throw new Error("Gagal membaca katalog");
-    rows.push(...data);
-    if (data.length < 500) return rows;
-  }
+import type { Studio } from "./catalog";
+export async function studio(db: SupabaseClient): Promise<Studio> {
+  const { data, error } = await db.rpc("catalog_read", { studio: true });
+  if (error || !Array.isArray(data?.rows))
+    throw Error("Dashboard tidak dapat dimuat.");
+  return data;
+}
+export async function list(
+  db: SupabaseClient,
+  publishedOnly: true,
+): Promise<Entry[]> {
+  const { data, error } = await db.rpc("catalog_read", {
+    studio: !publishedOnly,
+  });
+  if (!error && Array.isArray(data)) return data;
+  if (error?.code !== "PGRST202") throw Error("Katalog tidak dapat dimuat.");
+  // Kompatibilitas sebelum migrasi tersedia.
+  const { data: old, error: failure } = await db
+    .from("catalog")
+    .select("*")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+  if (failure) throw Error("Katalog tidak dapat dimuat.");
+  return old.map((e) => ({
+    ...e,
+    category: "",
+    ingredients: "",
+    legacy: true,
+    variants: e.variants.map((v: object) => ({
+      ...v,
+      unit: "buah",
+      box: 0,
+      flavor: "",
+    })),
+    items: e.items.map((i: { product: string; variant: string }) => {
+      const p = old.find((x) => x.id === i.product);
+      return {
+        ...i,
+        label: [
+          p?.name,
+          p?.variants.find((v: { id: string }) => v.id === i.variant)?.size,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        pieces: 1,
+      };
+    }),
+  }));
 }
 export async function photo(
   db: SupabaseClient,
