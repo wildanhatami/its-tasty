@@ -377,6 +377,14 @@ function Form({
             {forms[section].filter((k) => k !== "alt").map(field)}
             {!contact && (
               <div className="site-image">
+                {process.env.NEXT_PUBLIC_VERCEL_ENV==="preview"&&<button type="button" onClick={async()=>{
+                  const input=document.querySelector<HTMLInputElement>('input[type="file"]')!
+                  const photo=await (await fetch(cake.src)).blob()
+                  const dt=new DataTransfer()
+                  dt.items.add(new File([photo],"preview.webp",{type:"image/webp"}))
+                  input.files=dt.files
+                  input.dispatchEvent(new Event("change",{bubbles:true}))
+                }}>Uji foto bawaan</button>}
                 <strong>
                   {section === "home" ? "Foto utama" : "Foto cerita (opsional)"}
                 </strong>
