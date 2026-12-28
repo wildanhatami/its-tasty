@@ -34,9 +34,9 @@ Jika rilis gagal, kembalikan domain ke deployment Vercel terakhir yang berfungsi
 
 ## Editor situs
 
-Gunakan migrasi site_content setelah migrasi katalog. Pengisian awal memakai isi rilis sebelumnya, dengan foto bawaan di shared/bakery.webp. Jangan mengulang migrasi yang sudah tercatat. Jika memakai konektor Supabase, cocokkan juga nama migrasi karena stempel waktu server bisa berbeda dari nama berkas.
+Sesudah migrasi katalog, jalankan site_content lalu owner_website. Pengisian awal memakai isi rilis sebelumnya, dengan foto bawaan di shared/bakery.webp. Jangan mengulang migrasi yang sudah tercatat. Jika memakai konektor Supabase, cocokkan juga nama migrasi karena stempel waktu server bisa berbeda dari nama berkas.
 
-Tetapkan is_owner di catalog_admins melalui Supabase hanya pada satu baris pemilik aktif yang telah masuk lewat Google dan memiliki user_id. Biarkan false untuk semua pengelola lain. Verifikasi akses melalui /website. Jika akses dicabut, sesi lama gagal pada penyimpanan berikutnya. Pemilik dan admin sama-sama bisa menerbitkan teks bebas dan gambar. Tinjau materi tersebut bila diperlukan karena hak khusus kontak hanya melindungi kolom kontak resmi.
+Tetapkan is_owner di catalog_admins melalui Supabase hanya pada satu baris pemilik aktif yang telah masuk lewat Google dan memiliki user_id. Biarkan false untuk semua pengelola lain. Verifikasi akses melalui /website. Jika akses dicabut, sesi lama gagal pada penyimpanan berikutnya. Admin biasa hanya mengelola Produk & Paket. Hanya pemilik aktif yang dapat membuka Kelola Website dan menerbitkan Beranda, Tentang Kami, foto situs serta Kontak & Footer. Admin biasa yang membuka /website langsung akan kembali ke katalog admin. Foto dan nama produk terbit tetap bisa muncul di galeri Beranda secara otomatis.
 
 - Jalankan supabase/tests/site.sql khusus di Preview. Identitas uji, perubahan pemilik, dan penyuntingan halaman dibatalkan di akhir transaksi.
 - Jalankan node --experimental-strip-types --test tests/website-input.mjs di Node.js 22. Gunakan node tests/website.cjs untuk pengujian Playwright dengan BASE dan ADMIN sesuai lingkungan. PERF=1 menambahkan lima sesi baru dan pengukuran kunjungan ulang. Gunakan PREVIEW_ACCESS hanya untuk URL sementara dari deployment publik Preview yang sama.

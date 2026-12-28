@@ -1,7 +1,7 @@
 "use server";
 import { prepareImage } from "./image";
 import { revalidatePath } from "next/cache";
-import { client, authorize } from "../session";
+import { client, authorize, isOwner } from "../session";
 import { readSite } from "@catalog/site-server";
 import {
   type Values,
@@ -39,7 +39,7 @@ async function upload(db: Db, id: string, file: File) {
 type Result = { error: string; site?: Site; stale?: boolean };
 const conflict = {
   error:
-    "Bagian ini sudah diperbarui oleh admin lain. Salin suntingan Anda sebelum memuat versi terbaru.",
+    "Bagian ini sudah diperbarui di sesi lain. Salin suntingan Anda sebelum memuat versi terbaru.",
   stale: true,
 };
 export async function publish(
@@ -51,6 +51,8 @@ export async function publish(
   const db = await client();
   if (!(await authorize(db)))
     return { error: "Sesi habis atau akses dicabut. Masuk kembali." };
+  if (!(await isOwner(db)))
+    return { error: "Hanya pemilik yang dapat mengubah website." };
   if (
     !["home", "about", "contacts"].includes(section) ||
     !Number.isInteger(revision) ||
@@ -59,8 +61,7 @@ export async function publish(
   )
     return { error: "Data tidak valid." };
   const contacts = section === "contacts";
-  if (contacts && (await db.rpc("site_owner")).data !== true)
-    return { error: "Kontak hanya dapat diubah oleh pemilik." };
+
   const snapshot = await readSite(db);
   if (snapshot[section].revision !== revision) return conflict;
   const file = form.get("image");

@@ -38,3 +38,8 @@ export async function authorize(db: Awaited<ReturnType<typeof client>>) {
   const { data, error } = await db.rpc("authorize_catalog_admin");
   return !error && data === true ? user : null;
 }
+
+export async function isOwner(db: Awaited<ReturnType<typeof client>>) {
+  const { data, error } = await db.rpc("site_owner");
+  return !error && data === true;
+}
