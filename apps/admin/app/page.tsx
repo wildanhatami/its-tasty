@@ -65,7 +65,10 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
         <Editor entries={entries} />
       ) : (
         <p role="alert">
-          Katalog gagal dimuat. <Link href="/" prefetch={false}>Coba lagi</Link>
+          Katalog gagal dimuat.{" "}
+          <Link href="/" prefetch={false}>
+            Coba lagi
+          </Link>
         </p>
       )}
     </main>

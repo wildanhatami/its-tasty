@@ -1,41 +1,20 @@
-<div align="center">
-  <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=1000&auto=format&fit=crop" alt="It's Tasty" width="800" style="border-radius: 15px; margin-bottom: 20px;"/>
-  
-  <h1>🍰 It's Tasty - Boutique Bakery</h1>
-  
-  <p><strong>Kebahagiaan dalam Sekotak Kue.</strong></p>
-  
-  <p>
-    Kue bento ala Korea dan premium burnt cheesecake, dibuat khusus dengan bahan-bahan pilihan berkualitas tinggi untuk menyempurnakan setiap momen berharga Anda.
-  </p>
-  
-  <br />
-</div>
+# It’s Tasty
 
-## ✨ Tentang Kami
-Berawal dari kecintaan pada seni meracik rasa dan keindahan visual, **It's Tasty** hadir untuk membawa kebahagiaan kecil di setiap perayaanmu. Kami berfokus menghadirkan kue dengan sentuhan *artisanal*, tidak hanya cantik dipandang tetapi juga lumer dan memanjakan lidah di setiap gigitannya.
+Katalog kue rumahan berbahasa Indonesia. Dua aplikasi Next.js menggunakan satu proyek Supabase per lingkungan. Pengunjung tidak perlu akun. Situs tidak memproses pesanan.
 
-## 🌟 Mengapa Memilih It's Tasty?
+| Aplikasi | Direktori Vercel | Pengembangan |
+| --- | --- | --- |
+| Katalog | `apps/web` | `npm run dev` · 3000 |
+| Studio katalog | `apps/admin` | `npm run dev:admin` · 3001 |
 
-- **Bahan Premium (Premium Ingredients)**: Kami hanya menggunakan bahan-bahan segar berkualitas tinggi tanpa pengawet buatan.
-- **Desain Personal (Custom Designs)**: Bebas kreasikan desain bento cake impianmu, mulai dari minimalis hingga gaya yang penuh warna.
-- **Dibuat dengan Hati (Baked with Love)**: Setiap kue dipanggang di hari yang sama (*freshly baked*) dengan penuh ketelitian dan sentuhan personal.
+Pasang Node.js 22 dan jalankan `npm ci` dari akar repo. Ikuti [panduan konfigurasi, akses, dan pemulihan](docs/SETUP.md) sebelum memulai. Jalankan `npm run lint` dan `npm run build` sebelum membuka pull request.
 
-## 🎂 Menu Unggulan Kami
+## Mengelola katalog
 
-Kunjungi katalog digital kami untuk menjelajahi berbagai pilihan menu spesial:
-1. **Korean Bento Cake** (Ukuran 10cm & 14cm) - Kue mungil cantik dengan desain *custom* yang sangat cocok untuk kejutan ulang tahun atau *anniversary*.
-2. **Premium Burnt Cheesecake** - Cheesecake khas Basque dengan tekstur lumer di dalam dan karamel eksotis di bagian luar.
+1. Masuk dengan akun Google yang sudah didaftarkan pemilik di Supabase.
+2. Pilih **Produk** dan isi nama, ukuran, serta harga dalam rupiah utuh. Setiap ukuran harus unik. Simpan sebagai draf bila foto atau deskripsi belum siap.
+3. Tambahkan deskripsi dan foto JPG, PNG, atau WebP maksimal 3,5 MB dan 26 megapiksel. Bagian tengah foto dipotong ke rasio 6:5. Centang **Tampilkan di situs publik** lalu simpan.
+4. Untuk **Paket tetap**, pilih ukuran produk dan jumlah tiap varian. Untuk **Paket bebas pilih**, tentukan jumlah yang boleh dipilih, daftar varian, dan syaratnya dalam deskripsi. Masukkan harga paket secara terpisah. Semua produk di paket terbit harus ikut terbit.
+5. Untuk menyembunyikan produk, simpan sebagai draf. Nonaktifkan paket terkait lebih dahulu. Untuk menghapus ukuran, lepaskan ukuran itu dari semua paket, termasuk draf. Jika admin lain telah mengubah data, muat ulang sebelum mengulangi perubahan.
 
----
-
-### 🌐 Kunjungi Website Kami
-Lihat galeri karya terbaru kami, baca ulasan jujur dari para pelanggan setia, dan pesan kue impianmu sekarang juga secara *online*!
-
-👉 **[Kunjungi Website It's Tasty di Sini](https://its-tasty.vercel.app/)**
-
----
-
-<div align="center">
-  <i>© 2024 It's Tasty. Crafted with Love in Indonesia.</i>
-</div>
+Beranda tetap menampilkan identitas dan kontak ketika katalog kosong. Tautan dan halaman katalog aktif otomatis saat produk pertama terbit. Foto utama beranda berasal dari [foto yang sudah digunakan pada situs lama](https://images.unsplash.com/photo-1578985545062-69928b1d9587).
