@@ -3,31 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "notion:setup": "tsx scripts/setup-notion.ts"
-  },
-  "dependencies": {
-    "@notionhq/client": "^5.22.0",
-    "framer-motion": "^12.42.2",
-    "jose": "^6.2.5",
-    "lucide-react": "^1.23.0",
-    "next": "16.2.10",
-    "next-auth": "^5.0.0-beta.32",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "dev": "npm run dev -w @tasty/web",
+    "dev:admin": "npm run dev -w @tasty/admin",
+    "build": "npm run build --workspaces",
+    "lint": "eslint apps shared"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
-    "tailwindcss": "^4",
-    "tsx": "^4.23.12",
+    "eslint-config-next": "16.5.3",
+    "playwright": "^1.66.1",
     "typescript": "^5"
-  }
+  },
+  "workspaces": [
+    "apps/*"
+  ]
 }

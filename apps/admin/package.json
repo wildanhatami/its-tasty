@@ -1,0 +1,27 @@
+{
+  "name": "@tasty/admin",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "lucide-react": "1.23.0",
+    "@supabase/supabase-js": "2.121.0",
+    "@fontsource/poppins": "6.0.0",
+    "@fontsource/sacramento": "6.0.0",
+    "@fontsource-variable/playfair-display": "6.0.1",
+    "@supabase/ssr": "0.12.7",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
