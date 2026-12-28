@@ -208,6 +208,14 @@ export default function Editor({ entries }: { entries: Entry[] }) {
             }}
           />
         </label>
+        {process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" && <button type="button" onClick={async()=>{
+          const input=document.querySelector<HTMLInputElement>('input[name="image"]')!
+          const file=await (await fetch('/fixture.webp')).blob()
+          const dt=new DataTransfer()
+          dt.items.add(new File([file],'fixture.webp',{type:'image/webp'}))
+          input.files=dt.files
+          input.dispatchEvent(new Event('change',{bubbles:true}))
+        }}>Pakai foto uji Preview</button>}
         {picture && (
           <Image
             src={picture}
