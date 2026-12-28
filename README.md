@@ -21,10 +21,10 @@ Beranda tetap menampilkan identitas dan kontak ketika katalog kosong. Tautan dan
 
 ## Mengelola website
 
-Buka [Kelola Website](https://its-tasty-admin.vercel.app/website) dengan akun Google terdaftar. Pilih **Beranda** untuk mengganti lokasi, judul, pengantar, foto utama dan judul galeri. Pilih **Tentang Kami** untuk mengedit cerita. Pisahkan paragraf dengan baris kosong. Foto cerita bersifat opsional dan bisa dihapus. Isi deskripsi singkat setiap foto.
+Hanya Owner yang bisa membuka [Kelola Website](https://its-tasty-admin.vercel.app/website). Admin biasa hanya melihat **Produk & Paket**. Pilih **Beranda** untuk mengganti lokasi, judul, pengantar, foto utama dan judul galeri. Pilih **Tentang Kami** untuk mengedit cerita. Pisahkan paragraf dengan baris kosong. Foto cerita bersifat opsional dan bisa dihapus. Isi deskripsi singkat setiap foto.
 
 1. Pilih JPG, PNG, atau WebP hingga 3,5 MB dan 26 megapiksel. Foto baru hanya dipratinjau di browser sampai Anda menerbitkannya.
 2. Tekan **Pratinjau**, periksa potongan gambar di **HP** dan **Desktop**, lalu gunakan **Edit lagi** jika perlu. Belum ada draf tersimpan. Jangan tutup tab bila masih mengedit.
-3. Tekan **Terbitkan** sekali. Setelah konfirmasi, muat ulang situs publik. Jika ada konflik, salin tulisan Anda, muat versi terkini dan periksa perubahan admin lain sebelum mencoba kembali.
+3. Tekan **Terbitkan** sekali. Setelah konfirmasi, muat ulang situs publik. Jika ada konflik, salin tulisan Anda, muat versi terkini dan periksa perubahan dari sesi lain sebelum mencoba kembali.
 
 Hanya pemilik bisa membuka **Kontak & Footer** untuk mengubah slogan, alamat, Maps, WhatsApp, Instagram dan TikTok. Gunakan kode negara untuk WhatsApp serta nama akun untuk media sosial. Periksa tautan di atas pratinjau sebelum menerbitkan. Satu akun Instagram berlaku untuk footer dan tombol Tentang Kami.

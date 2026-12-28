@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { list } from "@catalog/server";
-import { client, authorize, origin } from "./session";
+import { client, authorize, isOwner, origin } from "./session";
 import { redirect } from "next/navigation";
 import { LogOut, LockKeyhole } from "lucide-react";
 import Editor from "./editor";
@@ -49,7 +49,10 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
         </section>
       </main>
     );
-  const entries = await list(db, false).catch(() => null);
+  const [entries, owner] = await Promise.all([
+    list(db, false).catch(() => null),
+    isOwner(db),
+  ]);
   return (
     <main className="wrap">
       <header>
@@ -63,9 +66,11 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
       </header>
       <nav className="studio-nav">
         <span aria-current="page">Produk &amp; Paket</span>
-        <Link href="/website" prefetch={false}>
-          Kelola Website
-        </Link>
+        {owner && (
+          <Link href="/website" prefetch={false}>
+            Kelola Website
+          </Link>
+        )}
       </nav>
       {entries ? (
         <Editor entries={entries} />

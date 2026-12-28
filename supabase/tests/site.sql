@@ -18,8 +18,15 @@ begin
  update public.site_contacts set instagram='uji_'||n where id=1;
  if found is distinct from (n=1) then raise exception 'izin kontak %',n; end if;
  update public.site_pages set title='Halaman '||n where section='home';
- if found is distinct from (n<3) then raise exception 'izin halaman %',n; end if;
- if n=2 then
+ if found is distinct from (n=1) then raise exception 'izin halaman %',n; end if;
+ if n<>1 then
+  update public.site_pages set body='ditolak',photo=null,alt='' where section='about';
+  if found then raise exception 'izin cerita %',n; end if;
+  if exists(select from storage.objects o where o.bucket_id='site-images'
+     and not exists(select from public.site_pages p where p.photo::text=(storage.foldername(o.name))[1]))
+     then raise exception 'foto privat terbaca %',n; end if;
+ end if;
+ if n=1 then
   update public.site_pages set title='Cerita' where section='about' and revision=old_revision;
   if not found then raise exception 'simpan halaman'; end if;
   update public.site_pages set title='Suntingan lama' where section='about' and revision=old_revision;
@@ -33,7 +40,19 @@ begin
  end loop;
 end $$;
 reset role;
-update public.catalog_admins set active=false where email='site1@example.invalid';
+-- Peran berubah saat sesi masih berjalan. Pemilik lama tetap admin katalog.
+update public.catalog_admins set is_owner=false where email='site1@example.invalid';
+set local role authenticated;
+set local request.jwt.claims='{"sub":"30000000-0000-4000-8000-000000000001","app_metadata":{"provider":"google"}}';
+do $$ begin
+ if not public.authorize_catalog_admin() or public.site_owner() then raise exception 'perubahan peran'; end if;
+ update public.site_pages set title='ditolak';
+ if found then raise exception 'sesi lama masih bisa menyunting'; end if;
+ update public.site_contacts set slogan='ditolak';
+ if found then raise exception 'sesi lama masih bisa mengubah kontak'; end if;
+end $$;
+reset role;
+update public.catalog_admins set active=false,is_owner=true where email='site1@example.invalid';
 set local role authenticated;
 set local request.jwt.claims='{"sub":"30000000-0000-4000-8000-000000000001","app_metadata":{"provider":"google"}}';
 do $$ begin

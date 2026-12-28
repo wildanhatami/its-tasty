@@ -51,12 +51,10 @@ const sections = [
 ] as const;
 export default function Website({
   initial,
-  owner,
   entries,
   email,
 }: {
   initial: Site;
-  owner: boolean;
   entries: Entry[];
   email: string;
 }) {
@@ -95,7 +93,7 @@ export default function Website({
         <span className="logo">It’s Tasty</span>
         <div className="identity">
           <ShieldCheck size={16} />
-          {owner ? "Owner" : "Admin"} · {email}
+          Owner · {email}
         </div>
       </header>
       <nav className="studio-nav">
@@ -123,27 +121,25 @@ export default function Website({
             </div>
           </div>
           {notice && <p role="status">{notice}</p>}
-          {sections
-            .filter((s) => owner || s.key !== "contacts")
-            .map(({ key, icon: Icon, details }) => (
-              <button
-                key={key}
-                className="part"
-                onClick={() => {
-                  choose(key);
-                  setNotice("");
-                }}
-              >
-                <span>
-                  <Icon size={24} />
-                </span>
-                <span>
-                  {sectionNames[key]}
-                  <small>{details}</small>
-                </span>
-                <ChevronRight size={20} />
-              </button>
-            ))}
+          {sections.map(({ key, icon: Icon, details }) => (
+            <button
+              key={key}
+              className="part"
+              onClick={() => {
+                choose(key);
+                setNotice("");
+              }}
+            >
+              <span>
+                <Icon size={24} />
+              </span>
+              <span>
+                {sectionNames[key]}
+                <small>{details}</small>
+              </span>
+              <ChevronRight size={20} />
+            </button>
+          ))}
           <p>
             Periksa tampilan HP dan desktop sebelum menerbitkan setiap bagian.
           </p>
