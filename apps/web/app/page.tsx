@@ -27,7 +27,7 @@ export default async function Home() {
         </div>
         <Image
           src={hero}
-          alt="Kue cokelat dengan hiasan buah beri"
+          alt="Kue cokelat dengan hiasan krim dan cokelat leleh"
           unoptimized
           preload
         />
