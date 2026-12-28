@@ -1,0 +1,19 @@
+{
+  "name": "@tasty/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "lucide-react": "1.23.0",
+    "@supabase/supabase-js": "2.121.0",
+    "@fontsource/poppins": "6.0.0",
+    "@fontsource/sacramento": "6.0.0",
+    "@fontsource-variable/playfair-display": "6.0.1"
+  }
+}
