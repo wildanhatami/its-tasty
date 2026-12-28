@@ -61,6 +61,12 @@ export default async function Dashboard({ searchParams }: PageProps<"/">) {
           </button>
         </form>
       </header>
+      <nav className="studio-nav">
+        <span aria-current="page">Produk &amp; Paket</span>
+        <Link href="/website" prefetch={false}>
+          Kelola Website
+        </Link>
+      </nav>
       {entries ? (
         <Editor entries={entries} />
       ) : (

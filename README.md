@@ -18,3 +18,13 @@ Pasang Node.js 22 dan jalankan `npm ci` dari akar repo. Ikuti [panduan konfigura
 5. Untuk menyembunyikan produk, simpan sebagai draf. Nonaktifkan paket terkait lebih dahulu. Untuk menghapus ukuran, lepaskan ukuran itu dari semua paket, termasuk draf. Jika admin lain telah mengubah data, muat ulang sebelum mengulangi perubahan.
 
 Beranda tetap menampilkan identitas dan kontak ketika katalog kosong. Tautan dan halaman katalog aktif otomatis saat produk pertama terbit. Foto utama beranda berasal dari [foto yang sudah digunakan pada situs lama](https://images.unsplash.com/photo-1578985545062-69928b1d9587).
+
+## Mengelola website
+
+Buka [Kelola Website](https://its-tasty-admin.vercel.app/website) dengan akun Google terdaftar. Pilih **Beranda** untuk mengganti lokasi, judul, pengantar, foto utama dan judul galeri. Pilih **Tentang Kami** untuk mengedit cerita. Pisahkan paragraf dengan baris kosong. Foto cerita bersifat opsional dan bisa dihapus. Isi deskripsi singkat setiap foto.
+
+1. Pilih JPG, PNG, atau WebP hingga 3,5 MB dan 26 megapiksel. Foto baru hanya dipratinjau di browser sampai Anda menerbitkannya.
+2. Tekan **Pratinjau**, periksa potongan gambar di **HP** dan **Desktop**, lalu gunakan **Edit lagi** jika perlu. Belum ada draf tersimpan. Jangan tutup tab bila masih mengedit.
+3. Tekan **Terbitkan** sekali. Setelah konfirmasi, muat ulang situs publik. Jika ada konflik, salin tulisan Anda, muat versi terkini dan periksa perubahan admin lain sebelum mencoba kembali.
+
+Hanya pemilik bisa membuka **Kontak & Footer** untuk mengubah slogan, alamat, Maps, WhatsApp, Instagram dan TikTok. Gunakan kode negara untuk WhatsApp serta nama akun untuk media sosial. Periksa tautan di atas pratinjau sebelum menerbitkan. Satu akun Instagram berlaku untuk footer dan tombol Tentang Kami.

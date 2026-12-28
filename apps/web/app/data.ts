@@ -25,3 +25,13 @@ export const catalog = cache(async () => {
     return null;
   }
 });
+import { readSite } from "@catalog/site-server";
+import { fallback } from "@catalog/site";
+export const site = cache(async () => {
+  try {
+    return await readSite(db());
+  } catch {
+    console.error("Isi website tidak dapat dimuat");
+    return fallback;
+  }
+});
