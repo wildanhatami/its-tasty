@@ -26,4 +26,4 @@ export async function proxy(req: NextRequest) {
   await db.auth.getClaims();
   return res;
 }
-export const config = { matcher: ["/"] };
+export const config = { matcher: ["/", "/website"] };

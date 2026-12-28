@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { catalog } from "../data";
-import Cards from "../cards";
+import Cards from "@catalog/cards";
 export const metadata = { title: "Katalog · It’s Tasty" };
 export default async function Catalog() {
   const entries = await catalog();
