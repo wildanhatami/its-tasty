@@ -31,3 +31,19 @@ Gunakan Chrome lokal melalui `CHROME_PATH` atau pasang Chromium dengan `npx play
 Tinjau deployment Preview dari pull request. Verifikasi login dan daftar admin sebelum mengalihkan domain publik. Jangan memasukkan produk contoh. Data katalog dibaca per permintaan sehingga dua proyek tidak perlu saling mengirim kunci invalidasi cache. Foto WebP 480 dan 960 piksel mendapat UUID baru untuk tiap penggantian. Salinan publik yang sudah diunduh dapat bertahan di cache hingga 60 detik. Draf baru hanya dapat dibaca admin.
 
 Jika rilis gagal, kembalikan domain ke deployment Vercel terakhir yang berfungsi melalui Rollback. Jika admin bermasalah, cabut akses tulis dengan menonaktifkan admin terkait sampai perbaikan selesai. Jangan menghapus data Supabase atau arsip Notion. Versi lama situs bergantung pada konfigurasi lamanya. Tinjau pencabutan kredensial lama setelah masa pemulihan berakhir.
+
+## Editor situs
+
+Gunakan migrasi site_content setelah migrasi katalog. Pengisian awal memakai isi rilis sebelumnya, dengan foto bawaan di shared/bakery.webp. Jangan mengulang migrasi yang sudah tercatat. Jika memakai konektor Supabase, cocokkan juga nama migrasi karena stempel waktu server bisa berbeda dari nama berkas.
+
+Tetapkan is_owner di catalog_admins melalui Supabase hanya pada satu baris pemilik aktif yang telah masuk lewat Google dan memiliki user_id. Biarkan false untuk semua pengelola lain. Verifikasi akses melalui /website. Jika akses dicabut, sesi lama gagal pada penyimpanan berikutnya. Pemilik dan admin sama-sama bisa menerbitkan teks bebas dan gambar. Tinjau materi tersebut bila diperlukan karena hak khusus kontak hanya melindungi kolom kontak resmi.
+
+- Jalankan supabase/tests/site.sql khusus di Preview. Identitas uji, perubahan pemilik, dan penyuntingan halaman dibatalkan di akhir transaksi.
+- Jalankan node --experimental-strip-types --test tests/website-input.mjs di Node.js 22. Gunakan node tests/website.cjs untuk pengujian Playwright dengan BASE dan ADMIN sesuai lingkungan. PERF=1 menambahkan lima sesi baru dan pengukuran kunjungan ulang. Gunakan PREVIEW_ACCESS hanya untuk URL sementara dari deployment publik Preview yang sama.
+- Uji pemberitahuan konflik dari dua tab dan pastikan kontak tidak tertimpa. Periksa foto cerita saat diisi dan dikosongkan, serta galeri saat produk terbit dan kosong.
+
+### Pemulihan isi website
+
+Di SQL Editor milik pemilik, periksa private.site_backup untuk versi sebelumnya per bagian dan waktu penyimpanan. Salin versi tersebut beserta versi aktif secara privat sebelum memperbaiki data. Pulihkan hanya kolom konten bagian yang bersangkutan melalui editor. Untuk foto lama, ambil tiga berkas dari folder UUID foto di Storage bila perlu, lalu unggah kembali ukuran terbesar lewat editor. Foto utama bawaan berasal dari shared/bakery.webp. Jangan menyalin nomor revisi atau mengubah hak akses untuk pemulihan.
+
+Ruang site-images bersifat privat. Akses anonim hanya diizinkan untuk foto yang sedang terbit. Salinan foto yang pernah terbit bisa bertahan hingga 60 detik di cache. Cadangan menyimpan satu revisi per bagian. Saat merawat kuota, periksa folder lama terhadap site_pages dan private.site_backup. Bersihkan hanya berkas yang sudah tidak dirujuk dan tidak sedang diunggah. Jika perlu mengembalikan aplikasi, rollback proyek Vercel terkait tanpa menghapus tabel atau menjalankan ulang seed.

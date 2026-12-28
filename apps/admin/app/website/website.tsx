@@ -103,6 +103,7 @@ export default function Website({
           href="/"
           prefetch={false}
           onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             if (!confirmLeave()) e.preventDefault();
             else dirty.current = false;
           }}
@@ -192,6 +193,7 @@ function Form({
 }) {
   const [values, set] = useState(() => valuesFor(site, section));
   const [errors, invalid] = useState<Values>({});
+  const [imageError, badImage] = useState("");
   const [file, select] = useState<File>();
   const [url, show] = useState("");
   const [remove, erase] = useState(false);
@@ -236,6 +238,7 @@ function Form({
     fail("");
   }
   function review() {
+    if (imageError) return;
     const { errors } = validate(section, values, !!image);
     invalid(errors);
     const first = Object.keys(errors)[0];
@@ -377,14 +380,6 @@ function Form({
             {forms[section].filter((k) => k !== "alt").map(field)}
             {!contact && (
               <div className="site-image">
-                {process.env.NEXT_PUBLIC_VERCEL_ENV==="preview"&&<button type="button" onClick={async()=>{
-                  const input=document.querySelector<HTMLInputElement>('input[type="file"]')!
-                  const photo=await (await fetch(cake.src)).blob()
-                  const dt=new DataTransfer()
-                  dt.items.add(new File([photo],"preview.webp",{type:"image/webp"}))
-                  input.files=dt.files
-                  input.dispatchEvent(new Event("change",{bubbles:true}))
-                }}>Uji foto bawaan</button>}
                 <strong>
                   {section === "home" ? "Foto utama" : "Foto cerita (opsional)"}
                 </strong>
@@ -413,9 +408,10 @@ function Form({
                           selected.type,
                         )
                       ) {
-                        fail("Gunakan JPG, PNG atau WebP hingga 3,5 MB.");
+                        badImage("Gunakan JPG, PNG atau WebP hingga 3,5 MB.");
                         return;
                       }
+                      badImage("");
                       const next = URL.createObjectURL(selected);
                       const img = new window.Image();
                       img.src = next;
@@ -431,7 +427,7 @@ function Form({
                         fail("");
                       } catch {
                         URL.revokeObjectURL(next);
-                        fail(
+                        badImage(
                           "Foto tidak dapat dibaca atau melebihi 26 megapiksel.",
                         );
                       } finally {
@@ -443,6 +439,18 @@ function Form({
                 <small>
                   JPG, PNG atau WebP · Maksimal 3,5 MB dan 26 megapiksel
                 </small>
+                {imageError && (
+                  <p role="alert">
+                    {imageError}{" "}
+                    <button
+                      type="button"
+                      className="soft"
+                      onClick={() => badImage("")}
+                    >
+                      Abaikan berkas
+                    </button>
+                  </p>
+                )}
                 {file && (
                   <button
                     type="button"
@@ -504,7 +512,11 @@ function Form({
             </button>
           </>
         ) : (
-          <button type="submit" form="site-fields" disabled={busy}>
+          <button
+            type="submit"
+            form="site-fields"
+            disabled={busy || !!imageError}
+          >
             <Eye size={17} />
             Pratinjau
           </button>

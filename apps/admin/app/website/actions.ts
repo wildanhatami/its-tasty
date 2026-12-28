@@ -1,5 +1,5 @@
 "use server";
-import sharp from "sharp";
+import { prepareImage } from "./image";
 import { revalidatePath } from "next/cache";
 import { client, authorize } from "../session";
 import { readSite } from "@catalog/site-server";
@@ -19,26 +19,11 @@ async function cleanup(db: Db, id: string) {
   if (error) console.warn("Berkas sementara belum dapat dihapus");
 }
 async function upload(db: Db, id: string, file: File) {
-  if (!file.size || file.size > 3500000) throw Error();
-  const input = sharp(await file.arrayBuffer(), {
-    failOn: "error",
-    limitInputPixels: 26000000,
-  });
-  const meta = await input.metadata();
-  if (
-    !["jpeg", "png", "webp"].includes(meta.format ?? "") ||
-    (meta.pages ?? 1) > 1
-  )
-    throw Error();
+  const encode = await prepareImage(file);
   const bucket = db.storage.from("site-images");
   const results = await Promise.allSettled(
     sizes.map(async (width) => {
-      const buffer = await input
-        .clone()
-        .rotate()
-        .resize({ width, withoutEnlargement: true })
-        .webp({ quality: 84 })
-        .toBuffer();
+      const buffer = await encode(width);
       const path = filePath(id, width);
       const { error } = await bucket.upload(path, buffer, {
         contentType: "image/webp",
